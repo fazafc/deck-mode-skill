@@ -16,6 +16,8 @@ Each entry: when it applies, then the rule. Ported from poteto-mode's principle 
 
 **Laziness protocol.** Applies when sizing the artifact. The smallest artifact that lands the decision wins. Default ceilings: an executive update is 3 slides, a decision memo is 2 pages. Exceeding a ceiling needs a reason you can state.
 
+**Split, don't shrink.** Applies when content overflows. Move it to another slide, the appendix or the speaker notes. Never lower the font below the density floor to fit, and never cut a fact to fit without saying so.
+
 **Subtract before you add.** Applies to every revision. Before adding a slide, bullet, icon or callout, remove one that is not doing work. Appendix is where supporting detail goes, not the main flow.
 
 **Experience first.** Applies when convenience and reader clarity conflict. The reader is the executive in the room, then the person who edits the file next. Choose their clarity: an editable native table over a pasted image, a readable 12 pt over fitting more text.

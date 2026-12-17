@@ -7,10 +7,11 @@ Exit code 1 when any ERROR is found.
 Checks (rule ids are stable, cite them in fixes):
   G1 off-slide            shape extends past the slide edge                     ERROR
   G2 margin               shape closer than 0.25 in to a side edge             WARN
+  G4 dead-space            body content ends above 68% of slide height           WARN
   G3 safe-bottom          body content below --safe-bottom (only when given)   WARN
   T1 overflow             multi-line text taller than its box (font-aware)     ERROR >150%, WARN >120%
   T2 table-grow           table rows grow past the slide bottom / safe area    ERROR / WARN
-  T3 small-text           text under --min-pt (7) ERROR; under --warn-pt (9) one WARN per slide
+  T3 small-text           under the --mode floor: reading ERROR <7 pt, WARN <9; speaking ERROR <14, WARN <18
   T4 fonts                more than 2 font families on the deck                WARN
   T5 overlap              two text boxes overlap without one containing the other WARN
   S1 topic-title          title of 1-2 words (Agenda/Appendix exempt)          WARN
@@ -169,23 +170,29 @@ def main():
     ap.add_argument("pptx")
     ap.add_argument("--slides", help="comma list of 1-based slide numbers")
     ap.add_argument("--safe-bottom", type=float, default=None, help="inches; content below is footer zone")
-    ap.add_argument("--min-pt", type=float, default=7.0, help="ERROR below this size")
-    ap.add_argument("--warn-pt", type=float, default=9.0, help="WARN (summarized per slide) below this size")
+    ap.add_argument("--mode", choices=["reading", "speaking"], default="reading",
+                    help="density mode: reading 7/9 pt floors, speaking 14/18 pt")
+    ap.add_argument("--min-pt", type=float, default=None, help="ERROR below this size (overrides --mode)")
+    ap.add_argument("--warn-pt", type=float, default=None, help="WARN below this size (overrides --mode)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
 
+    floors = {"reading": (7.0, 9.0), "speaking": (14.0, 18.0)}[a.mode]
+    a.min_pt = a.min_pt if a.min_pt is not None else floors[0]
+    a.warn_pt = a.warn_pt if a.warn_pt is not None else floors[1]
     prs = Presentation(a.pptx)
     SW, SH = inch(prs.slide_width), inch(prs.slide_height)
     safe = a.safe_bottom if a.safe_bottom else SH - 0.65
     only = {int(x) for x in a.slides.split(",")} if a.slides else None
     shadow_styles = theme_shadow_styles(prs)
     load_theme_fonts(prs)
+    v6 = {}  # slide -> shapes whose cancelled theme shadow LibreOffice still draws
     small_text = {}  # slide -> [count, smallest pt] for text under --warn-pt
     out = []
     fonts, fills = set(), set()
 
-    def note_small(sn, sz):
-        c = small_text.setdefault(sn, [0, 99.0]); c[0] += 1; c[1] = min(c[1], sz)
+    def note_small(sn, sz, err=False):
+        c = small_text.setdefault(sn, [0, 99.0, 0]); c[0] += 1; c[1] = min(c[1], sz); c[2] += err
     seen = {}
     def add(level, sn, rule, shape, msg):
         msg = " ".join(msg.split())
@@ -209,7 +216,7 @@ def main():
             elif (m := re.search(r'<a:effectRef idx="(\d+)"', xml)) and int(m.group(1)) in shadow_styles and "<a:effectLst/>" not in xml:
                 add("WARN", sn, "V2", name, "theme shadow from shape style (set shadow.inherit = False and effectRef idx=0)")
             elif m and int(m.group(1)) in shadow_styles:
-                add("WARN", sn, "V6", name, "no shadow in PowerPoint, but LibreOffice renders one; set effectRef idx=0 so the QA render matches")
+                v6[sn] = v6.get(sn, 0) + 1
             if "<a:gradFill" in xml and s.shape_type != MSO_SHAPE_TYPE.PICTURE: add("WARN", sn, "V3", name, "gradient fill")
             fh = fill_hex(s)
             if fh: fills.add(fh)
@@ -235,7 +242,7 @@ def main():
                         need = max(need, est_height(cell.text_frame, cw, 18.0) + 0.1)
                         for p in cell.text_frame.paragraphs:
                             sz = runs_size(p, 18.0)
-                            if p.text.strip() and sz < a.min_pt: add("ERROR", sn, "T3", name, f"table text {sz:g} pt (minimum {a.min_pt:g})")
+                            if p.text.strip() and sz < a.min_pt: note_small(sn, sz, err=True)
                             elif p.text.strip() and sz < a.warn_pt: note_small(sn, sz)
                         if META_RE.search(cell.text_frame.text): add("ERROR", sn, "S4", name, f"workflow text in table: {META_RE.search(cell.text_frame.text).group(0)!r}")
                     total += need
@@ -254,7 +261,7 @@ def main():
             dflt = default_size(s)
             for p in tf.paragraphs:
                 sz = runs_size(p, dflt)
-                if p.text.strip() and sz < a.min_pt: add("ERROR", sn, "T3", name, f"{sz:g} pt text (minimum {a.min_pt:g})")
+                if p.text.strip() and sz < a.min_pt: note_small(sn, sz, err=True)
                 elif p.text.strip() and sz < a.warn_pt and y < safe: note_small(sn, sz)
             if not in_group and w and h:
                 l, r, t, b = insets(tf)
@@ -280,6 +287,14 @@ def main():
                 if multi and all(p.alignment == PP_ALIGN.CENTER for p in tf.paragraphs if p.text.strip()):
                     add("WARN", sn, "V5", name, "centered multi-line body text")
                 text_boxes.append((name, x, y, w, h))
+        # G4: body content that stops high leaves a dead band at the bottom
+        body_bottom = 0.0
+        for s2, g2 in all_shapes(slide.shapes):
+            if g2 or not s2.width: continue
+            t2, b2 = inch(s2.top), inch(s2.top) + inch(s2.height)
+            if t2 < safe - 0.05: body_bottom = max(body_bottom, b2)
+        if body_bottom and body_bottom < SH * 0.68:
+            add("WARN", sn, "G4", "-", f"content ends at {body_bottom:.2f} in of {SH:.2f} in; grow the main block or rebalance, the bottom third is empty")
         # title: placeholder, else largest-font text near the top
         if title_shape is None:
             cands = []
@@ -313,8 +328,13 @@ def main():
                 if small > 0 and inter > small * 0.1 and not contained:
                     add("WARN", sn, "T5", f"{n1} / {n2}", f"text boxes overlap {inter/small:.0%} of the smaller")
 
-    for sn, (n, mn) in sorted(small_text.items()):
-        add("WARN", sn, "T3", "-", f"{n} paragraphs under {a.warn_pt:g} pt (smallest {mn:g} pt); fine for a pre-read, small on a screen")
+    for sn, n in sorted(v6.items()):
+        add("WARN", sn, "V6", "-", f"{n} shapes have no shadow in PowerPoint but get one in the LibreOffice render; set effectRef idx=0 so QA matches")
+    for sn, (n, mn, ne) in sorted(small_text.items()):
+        if ne:
+            add("ERROR", sn, "T3", "-", f"{ne} paragraphs under {a.min_pt:g} pt (smallest {mn:g} pt); {a.mode} deck floor; split the slide instead of shrinking")
+            continue
+        add("WARN", sn, "T3", "-", f"{n} paragraphs under {a.warn_pt:g} pt (smallest {mn:g} pt); {a.mode} deck floor; split the slide instead of shrinking")
     if len(fonts) > 2: add("WARN", 0, "T4", "-", f"{len(fonts)} font families: {sorted(fonts)}")
     solid = {f for f in fills if f.upper() not in ("FFFFFF", "000000")}
     if len(solid) > 6: add("WARN", 0, "V4", "-", f"{len(solid)} distinct fill colors: {sorted(solid)}")
@@ -327,7 +347,7 @@ def main():
             more = f" (+{o['n']-1} more)" if o["n"] > 1 else ""
             print(f"{o['level']:5} {o['rule']:3} {where:9} {o['shape']}: {o['msg']}{more}")
         e = sum(o["level"] == "ERROR" for o in out); w = sum(o["level"] == "WARN" for o in out)
-        print(f"-- {len(prs.slides)} slides, {e} ERROR, {w} WARN. Text fit is estimated from font metrics; the render decides.")
+        print(f"-- {len(prs.slides)} slides, {a.mode} mode, {e} ERROR, {w} WARN. Text fit is estimated from font metrics; the render decides.")
     sys.exit(1 if any(o["level"] == "ERROR" for o in out) else 0)
 
 if __name__ == "__main__":

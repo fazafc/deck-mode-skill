@@ -38,8 +38,20 @@ Pick one per slide by what the content is, not by what looks varied.
 | Sequence | Horizontal timeline or numbered steps, 3 to 6 steps |
 | One key statement | Large text, one supporting number, nothing else |
 
-## Density
+## Density modes
 
-- Body text at least 12 pt on slides, table text at least 10 pt. Footer and source lines at least 8 pt.
-- At most 6 bullets per box, at most 2 levels.
+Decide the mode in the first message. It sets the type floor, the lint thresholds and how much goes on a slide.
+
+| | Reading deck | Speaking deck |
+|---|---|---|
+| Used for | Pre-reads, handouts, board packs, async review | Shown on a screen while someone talks |
+| A slide must | Stand alone: title, evidence and source all on the slide | Support the speaker: one idea, the rest in speaker notes |
+| Body text | 12 pt, tables 10 pt, footer 8 pt minimum | 24 pt body, 18 pt minimum anywhere |
+| Per slide | Tables, grids, 4 to 8 bullets, 4 to 6 cards | 1 to 3 bullets, one chart or one number |
+| Lint | `--mode reading` | `--mode speaking` |
+
+Rules for both:
+
+- At most 2 bullet levels.
 - Sources and formulas in the footer, not in the body.
+- **Split, don't shrink.** When content does not fit at the mode's floor, move part of it to a new slide or the appendix. A crowded day on an agenda becomes two slides. Reducing the font to fit is a lint ERROR, not a fix.

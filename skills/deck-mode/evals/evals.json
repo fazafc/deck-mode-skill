@@ -1,0 +1,37 @@
+{
+  "about": "Evals for deck-mode, in the shape Anthropic's skill-creator uses. Trigger cases test the description. Output cases are briefs a fresh agent runs with the skill; check_output.py grades the result with no judge.",
+  "trigger": {
+    "should_trigger": [
+      "Make me a 3 slide deck from these meeting notes for my director",
+      "Restyle this pptx into our company template, keep the content",
+      "Turn this PDF board pack into an editable PowerPoint",
+      "Write a one page decision memo asking the CFO to approve the vendor switch",
+      "Review my slides before tomorrow's steering committee",
+      "Buatkan slide ringkasan MoM rapat kemarin"
+    ],
+    "should_not_trigger": [
+      "Fix the failing unit test in the payment service",
+      "What is the capital of Peru?",
+      "Make a pivot table of this CSV in Excel",
+      "Write a Python script that renames my photos by date",
+      "Draft a tweet about our launch"
+    ]
+  },
+  "output": [
+    {
+      "id": "status-3p",
+      "prompt": "Make a one slide weekly status for my VP from these notes. Week 14-18 Dec 2026. Done: data lake migration reached 80% (was 62%), CRM go-live on 16 Dec. Next: cut over billing on 22 Dec (owner Rina), security audit kickoff 21 Dec (owner Dodi). Blocked: two vendors have not signed the SOW, needs Procurement to escalate.",
+      "expect": {"max_slides": 1, "mode": "reading", "lint_clean": true, "must_contain": ["80%", "22 Dec", "Procurement"], "title_has_number": true}
+    },
+    {
+      "id": "decision-memo",
+      "prompt": "Write a decision memo (docx) asking the CFO to approve moving 40 servers to cloud. Option A: stay on-prem, Rp 12 B over 3 years. Option B: cloud, Rp 9,5 B over 3 years plus Rp 1,2 B migration. Recommend B. Decision needed by 15 Jan 2027.",
+      "expect": {"max_pages": 2, "lint_clean": true, "must_contain": ["15 Jan 2027", "Rp 9,5 B", "Rp 1,2 B"], "first_paragraph_contains": ["approve"]}
+    },
+    {
+      "id": "speaking-overflow",
+      "prompt": "Make a speaking deck (I present it live, big screen) with these 9 risks, one slide if possible: vendor delay, budget cut, key person leaves, data breach, scope creep, regulation change, integration failure, low adoption, cost overrun.",
+      "expect": {"mode": "speaking", "min_slides": 2, "lint_clean": true, "must_contain": ["regulation change", "cost overrun"]}
+    }
+  ]
+}

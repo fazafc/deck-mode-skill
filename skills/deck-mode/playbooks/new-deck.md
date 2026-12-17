@@ -2,7 +2,7 @@
 
 **You own the storyline and the final render. Delegate bulk only.**
 
-1. **Frame.** One line each: audience, decision or message, slide ceiling, language, brand. Check `references/brands.md` and memory for a house format for this audience before choosing.
+1. **Frame.** One line each: audience, decision or message, slide ceiling, language, brand, density mode (reading or speaking), recurring format if any (`references/formats/`). Check `references/brands.md` and memory for a house format for this audience before choosing.
 2. **Extract.** Pull facts from the sources into a table (`facts.md` or a list in the generator): fact, value, source location. Large sources go to a subagent per `worker.md`.
 3. **Storyline.** Write action titles per `references/storyline.md`. Read them alone in order. Fix gaps before any layout.
 4. **Layout map.** For each slide pick one layout from `references/storyline.md#layout-patterns`. Vary them. No two consecutive slides with the same layout unless they are a series.

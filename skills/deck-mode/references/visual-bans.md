@@ -17,6 +17,6 @@ Each ban has a replacement. Brand rules override this list: a house style with A
 | 3D charts, chart borders, heavy gridlines | Flat chart, light value gridlines only, data labels on bars | no |
 | Default font with no compensation (rule from the user's anti-slop list) | Any font is fine if hierarchy, line length and tabular numbers are deliberate | no |
 | Content past the safe area or off slide | Inside margins, footer zone respected | yes |
-| Text smaller than 10 pt in body or tables | 12 pt body, 10 pt tables, 8 pt footer | yes |
+| Text below the density floor (reading 9 pt, speaking 18 pt) | Split the slide. See storyline.md, density modes | yes, `--mode` |
 
 Before done, look at the rendered PNG and check this list by eye. The lint catches geometry. It cannot see taste.

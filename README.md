@@ -17,6 +17,19 @@ This skill is a port of [poteto-mode](https://github.com/cursor/plugins/blob/mai
 
 One deliberate change: poteto-mode says never block on the human. deck-mode shows a render before it overwrites a file or finalizes a restyle, because people reviewing executive material want to see a slide before the rest is built.
 
+## Also adopted
+
+deck-mode borrows specific ideas from other skills listed in [awesome-claude-skills](https://github.com/travisvn/awesome-claude-skills). Each is rewritten for decks, not copied.
+
+| Source | Idea taken | Where it lives |
+|---|---|---|
+| [frontend-slides](https://github.com/zarazhangrui/frontend-slides) by Zara Zhang | Reading vs speaking density modes, "split, don't shrink", a safe / bold / wildcard preview mix, a PPTX extractor | `references/storyline.md`, `playbooks/bakeoff.md`, `scripts/extract_pptx.py`, `deck_lint.py --mode` |
+| [internal-comms](https://github.com/anthropics/skills/tree/main/skills/internal-comms) by Anthropic | One format file per recurring kind of message | `references/formats/` |
+| [superpowers](https://github.com/obra/superpowers) by Jesse Vincent: verification-before-completion | A table of claims and the evidence each one needs | "Done means evidence" in `SKILL.md` |
+| superpowers: brainstorming | Triage what you know before asking anything | "Autonomy" in `SKILL.md` |
+| [brand-guidelines](https://github.com/anthropics/skills/tree/main/skills/brand-guidelines) by Anthropic | A brand as its own small skill that deck-mode defers to | `references/brands.md` |
+| [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) by Anthropic | Trigger tests and output tests for the skill itself | `evals/` |
+
 ## Install
 
 ```bash
@@ -30,15 +43,19 @@ The skill loads by itself for deck and document requests, or with `/deck-mode`. 
 | Command | Does |
 |---|---|
 | `scripts/render.sh <file> [outdir] [dpi]` | .pptx, .docx or .pdf to PDF, one PNG per page, and a contact sheet. Needs LibreOffice and poppler (`pdftoppm`) |
-| `scripts/deck_lint.py deck.pptx` | Off-slide shapes, text overflow measured with the installed font files, auto-grow boxes, table growth, small text, topic titles, leftover placeholders, workflow text, accent bars under titles, shadows, gradients, palette size, and a LibreOffice shadow mismatch. Exit 1 on ERROR |
+| `scripts/deck_lint.py deck.pptx [--mode reading\|speaking]` | Off-slide shapes, text overflow measured with the installed font files, auto-grow boxes, table growth, small text, topic titles, leftover placeholders, workflow text, accent bars under titles, shadows, gradients, palette size, a LibreOffice shadow mismatch and dead space at the bottom. Exit 1 on ERROR |
 | `scripts/prose_lint.py <file>` | Unslop rules for .pptx, .docx, .md and .txt, English and Indonesian. Exit 1 on ERROR |
+| `scripts/extract_pptx.py deck.pptx <outdir>` | Text, tables, notes and images to JSON and markdown, for restyle diffs and conversions |
+| `evals/check_output.py <case> <file>` | Grades one eval output: both linters plus the facts the brief must keep |
 
 Requirements: Python 3 with `python-pptx`, `python-docx` and Pillow.
 
 ## Add your own house style
 
-Put a row in `skills/deck-mode/references/brands.md` that points at a DESIGN.md with your colors, fonts, grid and components. A brand file overrides the skill's visual bans.
+Best: make a small separate skill for your house style (its own SKILL.md that names the audience, points at a DESIGN.md and reference build code, and holds your private recurring formats). deck-mode defers to it. Keeping it separate means deck-mode stays shareable and your brand stays private.
+
+Quick: put a row in `skills/deck-mode/references/brands.md` that points at a DESIGN.md with your colors, fonts, grid and components. A brand file overrides the skill's visual bans.
 
 ## License
 
-MIT. Includes material adapted from pstack, MIT, copyright 2026 Lauren Tan. See [LICENSE](LICENSE).
+MIT. Includes material adapted from pstack (MIT, Lauren Tan), frontend-slides (MIT, Zara Zhang) and superpowers (MIT, Jesse Vincent). See [LICENSE](LICENSE). Ideas from Anthropic's skills are credited above; no text from them is copied.

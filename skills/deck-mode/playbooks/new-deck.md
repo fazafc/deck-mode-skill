@@ -3,12 +3,13 @@
 **You own the storyline and the final render. Delegate bulk only.**
 
 1. **Frame.** One line each: audience, decision or message, slide ceiling, language, brand, density mode (reading or speaking), recurring format if any (`references/formats/`). Check `references/brands.md` and memory for a house format for this audience before choosing.
-2. **Extract.** Pull facts from the sources into a table (`facts.md` or a list in the generator): fact, value, source location. Large sources go to a subagent per `worker.md`.
-3. **Storyline.** Write action titles per `references/storyline.md`. Read them alone in order. Fix gaps before any layout.
-4. **Layout map.** For each slide pick one layout from `references/storyline.md#layout-patterns`. Vary them. No two consecutive slides with the same layout unless they are a series.
-5. **Slide 1 by hand.** Write the generator with the brand constants block. Build only slide 1. Run the gate (`render.sh`, `deck_lint.py`, `prose_lint.py`) and look at the PNG.
-6. **Extend.** Add the rest of the slides to the same script. Rerun the gate after each 3 slides.
-7. **Fact check.** Every number on every slide against the facts table. Missing facts stay marked.
-8. **Final gate.** Full render, both lints clean of ERROR, every PNG viewed. Write the output to the user's folder, never over an existing file without a render shown first.
+2. **Goal file.** Write `goal.json` from step 1: file, audience, message, mode, `max_slides`, `must_contain` with every number and name the deck must carry.
+3. **Extract.** Pull facts from the sources into a table (`facts.md` or a list in the generator): fact, value, source location. Large sources go to a subagent per `worker.md`.
+4. **Storyline.** Write action titles per `references/storyline.md`. Read them alone in order. Fix gaps before any layout.
+5. **Layout map.** For each slide pick one layout from `references/storyline.md#layout-patterns`. Vary them. No two consecutive slides with the same layout unless they are a series.
+6. **Slide 1 by hand.** Write the generator with the brand constants block. Build only slide 1. Run `gate.py goal.json` and look at the PNG.
+7. **Extend.** Add the rest of the slides to the same script. Rerun `gate.py` after each 3 slides. Mind the round cap: a repeat failure means rethink, not patch.
+8. **Fact check.** Every number on every slide against the facts table. Missing facts stay marked.
+9. **Final gate.** `gate.py goal.json` prints PASS, every PNG viewed, then the critic per `references/critic.md`. Write the output to the user's folder, never over an existing file without a render shown first.
 
-**Reply:** output path, storyline (titles in order), facts marked to confirm, generator script path, what the render could not show.
+**Reply:** output path, storyline (titles in order), gate result and round count, critic findings applied or rejected, facts marked to confirm, generator script path, what the render could not show.

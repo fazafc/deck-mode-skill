@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 render/
 .DS_Store
+.gate_log*.json

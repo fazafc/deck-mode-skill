@@ -2,6 +2,7 @@
 """Extract a .pptx into an inventory for restyle, convert and review work.
 
 Usage: extract_pptx.py deck.pptx <outdir>
+       extract_pptx.py --titles deck.pptx      (titles only, in order: the ghost deck for the critic)
 Writes:
   <outdir>/content.json   one object per slide: title, texts, tables, notes, images
   <outdir>/content.md     the same as readable markdown, stable for `diff`
@@ -26,12 +27,8 @@ def is_title(s):
     return s.is_placeholder and s.placeholder_format.type in (PP_PLACEHOLDER.TITLE, PP_PLACEHOLDER.CENTER_TITLE)
 
 
-def main():
-    if len(sys.argv) < 3:
-        sys.exit(__doc__)
-    src, out = Path(sys.argv[1]), Path(sys.argv[2])
-    assets = out / "assets"
-    assets.mkdir(parents=True, exist_ok=True)
+def inventory(src, assets=None):
+    """List of slide dicts: slide, title, texts, tables, notes, images. Saves pictures when assets is a folder."""
     prs = Presentation(src)
     slides = []
     for n, slide in enumerate(prs.slides, 1):
@@ -50,7 +47,7 @@ def main():
                 item["texts"].append(t)
             elif getattr(s, "has_table", False) and s.has_table:
                 item["tables"].append([[c.text.strip() for c in row.cells] for row in s.table.rows])
-            elif s.shape_type == MSO_SHAPE_TYPE.PICTURE:
+            elif s.shape_type == MSO_SHAPE_TYPE.PICTURE and assets is not None:
                 try:
                     img = s.image
                     name = f"s{n}-{len(item['images']) + 1}.{img.ext}"
@@ -64,6 +61,20 @@ def main():
         if slide.has_notes_slide:
             item["notes"] = slide.notes_slide.notes_text_frame.text.strip()
         slides.append(item)
+    return slides
+
+
+def main():
+    if len(sys.argv) >= 3 and sys.argv[1] == "--titles":
+        for it in inventory(sys.argv[2]):
+            print(f"{it['slide']}. {it['title']}")
+        return
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    src, out = Path(sys.argv[1]), Path(sys.argv[2])
+    assets = out / "assets"
+    assets.mkdir(parents=True, exist_ok=True)
+    slides = inventory(src, assets)
 
     (out / "content.json").write_text(json.dumps(slides, indent=1, ensure_ascii=False), encoding="utf-8")
     md = []

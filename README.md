@@ -30,6 +30,17 @@ deck-mode borrows specific ideas from other skills listed in [awesome-claude-ski
 | [brand-guidelines](https://github.com/anthropics/skills/tree/main/skills/brand-guidelines) by Anthropic | A brand as its own small skill that deck-mode defers to | `references/brands.md` |
 | [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) by Anthropic | Trigger tests and output tests for the skill itself | `evals/` |
 
+## How a job runs
+
+deck-mode follows the worker, goal, loop and orchestrator pattern used for autonomous agents, sized for document work:
+
+1. **Goal.** Before building, write `goal.json`: audience, message, density mode, slide limit, and every fact the deck must carry. That file is the definition of done.
+2. **Loop.** Build with a script, run `gate.py goal.json`, fix what it lists, rerun. A failure that repeats means the plan is wrong, not the details. After 4 rounds the gate stops and you get a short escalation brief with one decision to make.
+3. **Critic.** When the gate passes, a fresh agent that sees only the audience and the slide text scores the storyline on six questions (`references/critic.md`). Its findings are advice, not a gate.
+4. **Lead.** For large jobs the lead session splits the deck between workers, each with its own goal file, then merges and runs the gate on the whole.
+
+Nothing is sent or overwritten without a render shown first.
+
 ## Install
 
 ```bash
@@ -45,6 +56,7 @@ The skill loads by itself for deck and document requests, or with `/deck-mode`. 
 | `scripts/render.sh <file> [outdir] [dpi]` | .pptx, .docx or .pdf to PDF, one PNG per page, and a contact sheet. Needs LibreOffice and poppler (`pdftoppm`) |
 | `scripts/deck_lint.py deck.pptx [--mode reading\|speaking]` | Off-slide shapes, text overflow measured with the installed font files, auto-grow boxes, table growth, small text, topic titles, leftover placeholders, workflow text, accent bars under titles, shadows, gradients, palette size, a LibreOffice shadow mismatch and dead space at the bottom. Exit 1 on ERROR |
 | `scripts/prose_lint.py <file>` | Unslop rules for .pptx, .docx, .md and .txt, English and Indonesian. Exit 1 on ERROR |
+| `scripts/gate.py goal.json` | The acceptance gate. Runs both linters, the facts the goal requires, slide or page limits, a content check for restyles, and the render. Prints PASS, FAIL or ESCALATE, and counts fix rounds (4 by default) |
 | `scripts/extract_pptx.py deck.pptx <outdir>` | Text, tables, notes and images to JSON and markdown, for restyle diffs and conversions |
 | `evals/check_output.py <case> <file>` | Grades one eval output: both linters plus the facts the brief must keep |
 

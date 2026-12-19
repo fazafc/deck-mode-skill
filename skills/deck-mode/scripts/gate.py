@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The acceptance gate: one command that says whether a deck or document meets its goal file.
 
-Usage: gate.py goal.json [--no-render] [--reset]
+Usage: gate.py goal.json [--no-render] [--reset] [--quiet]
+       --quiet hides lint WARN lines (FAIL lines and the PNG to look at stay): use it in fix rounds to save tokens
 
 Exit codes: 0 PASS, 1 FAIL (fix and rerun), 3 ESCALATE (stop and brief the user).
 
@@ -145,7 +146,9 @@ def check(goal, base, render=True):
             pages = len([p for p in pngs if not p.endswith("-sheet.png")])
             if "max_pages" in goal and n is None and pages > goal["max_pages"]:
                 fails.append(f"page-count: {pages} pages, goal is at most {goal['max_pages']}")
-            info.append("look at: " + ", ".join(pngs))
+            sheet = [p for p in pngs if p.endswith("-sheet.png")]
+            info.append("look at: " + (sheet[0] + f" (contact sheet of {pages}; open single PNGs only for slides that look wrong)"
+                                         if sheet and pages > 3 else ", ".join(p for p in pngs if not p.endswith("-sheet.png"))))
     return fails, info
 
 
@@ -166,10 +169,15 @@ def main():
     log.append(dict(round=rnd, keys=keys, n_fail=len(fails)))
     log_p.write_text(json.dumps(log, indent=1))
 
-    for l in info: print("INFO ", l)
+    quiet = "--quiet" in sys.argv
+    lint_warn = [l for l in info if l.startswith("lint ")]
+    for l in info:
+        if quiet and l.startswith("lint "): continue
+        print("INFO ", l)
+    if quiet and lint_warn: print(f"INFO  {len(lint_warn)} lint WARN hidden (--quiet); run deck_lint.py for the list")
     for l in fails: print("FAIL ", l)
     if not fails:
-        print(f"PASS  round {rnd}/{max_r}: goal met. Now look at every PNG listed above before saying done.")
+        print(f"PASS  round {rnd}/{max_r}: goal met. Now look at the render named above before saying done.")
         sys.exit(0)
     if repeats:
         print(f"REPEAT {len(repeats)} failure(s) also failed last round: {repeats[:3]}")

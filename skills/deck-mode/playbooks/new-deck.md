@@ -11,6 +11,7 @@
 6. **Slide 1 by hand.** Write the generator with the brand constants block. Build only slide 1. Run `gate.py goal.json` and look at the PNG.
 7. **Extend.** Add the rest of the slides to the same script. Rerun `gate.py` after each 3 slides. Mind the round cap: a repeat failure means rethink, not patch.
 8. **Fact check.** Every number on every slide against the facts table. Missing facts stay marked.
-9. **Final gate.** `gate.py goal.json` prints PASS, every PNG viewed, then the critic per `references/critic.md`. Write the output to the user's folder, never over an existing file without a render shown first.
+9. **Final gate.** `gate.py goal.json` prints PASS, the render it names viewed (sheet, plus single PNGs for anything off), then the critic per `references/critic.md`. Write the output to the user's folder, never over an existing file without a render shown first.
+10. **Token audit.** `token_audit.py --goal goal.json`; its TOKENS line goes in the reply, and each FLAG becomes a change for the next job.
 
-**Reply:** output path, storyline (titles in order), gate result and round count, critic findings applied or rejected, facts marked to confirm, generator script path, what the render could not show.
+**Reply:** output path, TOKENS line, storyline (titles in order), gate result and round count, critic findings applied or rejected, facts marked to confirm, generator script path, what the render could not show.

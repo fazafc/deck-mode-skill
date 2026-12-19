@@ -25,7 +25,7 @@ These triggers fire every time. The principles in `principles.md` explain each o
 - **Before any pixel** → pick the brand. A house-style skill for this audience (a separate skill that names it), a named brand, or a row in `references/brands.md` wins over everything in this skill.
 - **Every number on a slide** → trace it to a source line. Derived numbers name their formula in the footer. A number with no source is marked `perlu dikonfirmasi` / `to confirm`, never invented.
 - **Building** → write a generator script in a scratch folder (python-pptx or pptxgenjs per the pptx skill, python-docx or docx-js per the docx skill). Never hand-place 30 shapes in a chat turn. The script is the artifact the next revision reruns.
-- **After every build** → `scripts/gate.py goal.json`. It runs both linters, the fact checks and the render in one go, then lists the PNGs. Open every PNG. Fix in the generator and rerun.
+- **After every build** → `scripts/gate.py goal.json`. It runs both linters, the fact checks and the render in one go, then names what to look at: the PNGs, or the contact sheet when there are more than 3 pages. Look at it; open single PNGs only for slides that look wrong. Fix in the generator and rerun with `--quiet`.
 - **Fix rounds** → at most 4 gate runs per goal (`max_rounds`). A failure that comes back in the next round means the approach is wrong: stop and test the assumption instead of patching again. When the gate returns ESCALATE, stop and send the escalation brief (below).
 - **Gate passes, 2+ slides or a document for a leader** → run the storyline critic per `references/critic.md`: a fresh agent that sees only the audience, the titles and the text. Its findings are warnings you decide on, not a gate.
 - **Content does not fit** → split it onto another slide or into the appendix. Never shrink text below the mode's floor to make it fit.
@@ -34,6 +34,18 @@ These triggers fire every time. The principles in `principles.md` explain each o
 - **Open design question** (layout, chart form, or a look for a deck with no brand) → build 3 variants of one slide per `playbooks/bakeoff.md` and show them, instead of asking in prose.
 - **Restyle or conversion** → content is frozen. Change it only as a separate, labeled proposal.
 - **Subagents** → the first line of every brief is `Read ~/.claude/skills/deck-mode/worker.md before anything else.`
+
+## Token budget
+
+Most of the cost of a job is the context re-read on every call, not the words written (a measured session: 55% context re-read, 30% cache writes, 15% output). So:
+
+- **One deck, one fresh session.** A long conversation makes every later call expensive. Start a new deck in a new session, or `/compact` first.
+- **Fewer calls.** Batch shell steps into one command; let scripts do several steps (the gate already lints, checks facts and renders at once). Rough budget: 8 calls per slide, 60 per job.
+- **Quiet tools.** `gate.py --quiet` and `deck_lint.py --quiet` in fix rounds. Read big files in parts or with grep; never print a whole JSON or deck dump into the context.
+- **Images on demand.** Contact sheet first; single PNGs only for slides that look wrong. Each image is about 1k to 3k tokens.
+- **Subagents only for heavy, parallel work** (3+ research sub-questions, 6+ slides split by section). Each one re-reads its own context on every call: a small task costs more delegated than done inline.
+- **Short replies.** The reply format below; no restating what the user said or what a tool printed.
+- **Audit every job.** Last step: `scripts/token_audit.py --goal goal.json`. Put its TOKENS line in the reply and act on each FLAG next time.
 
 ## Principles
 
@@ -86,7 +98,8 @@ No claim of done, fixed or correct without proof from this turn. Old runs, "shou
 
 | Claim | Proof required this turn | Not proof |
 |---|---|---|
-| The deck is done | `gate.py goal.json` printed PASS on the final file, and you opened every PNG it listed | The script ran without errors |
+| The deck is done | `gate.py goal.json` printed PASS on the final file, and you looked at the render it named (contact sheet, plus single PNGs for anything that looked wrong) | The script ran without errors |
+| The job was efficient | `token_audit.py --goal goal.json` TOKENS line in the reply, with each FLAG answered | A feeling that it was quick |
 | Research is done | `facts.py facts.json` exits 0, and the reply names what was not checked | Many sources were read |
 | The prompt keeps what the user said | The mapping table lists every item from their message, used or dropped with a reason | It reads well |
 | The storyline holds | The critic's scores, with each finding applied or rejected with a reason | You re-read it yourself |
@@ -131,6 +144,7 @@ Large jobs (more than 12 slides, several source files, or several decks) → spl
 | `scripts/learn.py diff / accept / list / check` | Draft vs presented version: measures, slide matching, candidate lessons; saves confirmed lessons to the house style and checks decks against them |
 | `scripts/fingerprint.py build / compare` | Measures the decks the user really presented (title length, words per slide, visual and table share, layout repetition) and flags drift in a new deck |
 | `scripts/exemplars.py add / list / sheet` | Library of presented slides with why they work, tagged by job, as a contact sheet to adapt from |
+| `scripts/token_audit.py [--goal goal.json] [--hours N]` | Reads the local session logs (like ccusage, de-duplicated per request): calls, average context, cost split, subagents, biggest tool results, images; flags E1 to E6 each name the fix |
 | `scripts/facts.py facts.json [--goal goal.json] [--footer]` | Checks research rows: source, date, tiers, quote length. Hands on-slide values to the gate and prints footer source lines. Refuses the handoff while any ERROR remains |
 | `scripts/extract_pptx.py deck.pptx <outdir>` (or `--titles deck.pptx`) | Slide titles, text, tables, notes and images to `content.json`, `content.md` and `assets/`. The inventory for `restyle`, `convert` and `review` |
 

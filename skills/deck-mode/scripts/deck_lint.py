@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Geometry and structure lint for .pptx files.
 
-Usage: deck_lint.py deck.pptx [--slides 1,3] [--safe-bottom 6.75] [--json]
+Usage: deck_lint.py deck.pptx [--slides 1,3] [--safe-bottom 6.75] [--json] [--quiet]
 Exit code 1 when any ERROR is found.
 
 Checks (rule ids are stable, cite them in fixes):
@@ -226,6 +226,7 @@ def main():
     ap.add_argument("--min-pt", type=float, default=None, help="ERROR below this size (overrides --mode)")
     ap.add_argument("--warn-pt", type=float, default=None, help="WARN below this size (overrides --mode)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--quiet", action="store_true", help="ERROR lines and the summary only (saves context tokens)")
     a = ap.parse_args()
 
     floors = {"reading": (7.0, 9.0), "speaking": (14.0, 18.0)}[a.mode]
@@ -408,6 +409,7 @@ def main():
         print(json.dumps(out, indent=1))
     else:
         for o in out:
+            if a.quiet and o["level"] != "ERROR": continue
             where = f"slide {o['slide']}" if o["slide"] else "deck"
             more = f" (+{o['n']-1} more)" if o["n"] > 1 else ""
             print(f"{o['level']:5} {o['rule']:3} {where:9} {o['shape']}: {o['msg']}{more}")

@@ -12,7 +12,7 @@ Run this after the storyline is set and before the first build, for every deck t
    - Credits: `assets/img/credits.json` holds the attribution line for each image. Put it in the slide footer (small, grey) or the notes.
 4. **Build** with `scripts/visuals.py` helpers inside the generator (`from visuals import *` after adding the scripts folder to `sys.path`). Pass the brand colors and font from the house style.
 5. **Gate** with `"min_visual_ratio"` in goal.json (speaking decks: 1.0 on content slides; reading decks: 0.5). Lint V7 lists the slides with no visual.
-6. **Look.** Open every PNG. Check: the highlighted thing is what the title says; nothing is decoration; icons are the same size and style; photos are sharp and not stretched; the credit line is there.
+6. **Look.** Contact sheet first, then the single PNG of any slide where something looks off. Check: the highlighted thing is what the title says; nothing is decoration; icons are the same size and style; photos are sharp and not stretched; the credit line is there.
 
 Before choosing visuals for a high-stakes deck, a bakeoff (`playbooks/bakeoff.md`) of the 2 hardest slides is worth it: one chart-led, one image-led, one icon-led.
 

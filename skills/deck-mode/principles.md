@@ -42,7 +42,7 @@ Each entry: when it applies, then the rule. Ported from poteto-mode's principle 
 
 ## Verification
 
-**Prove it rendered.** Applies before declaring done. Render to PNG, run both lints, and look at every image. "The script ran" is not done. When the render looks wrong, suspect the renderer (font substitution in LibreOffice) before the file, and say which.
+**Prove it rendered.** Applies before declaring done. Render to PNG, run both lints, and look: the contact sheet for the whole deck, single PNGs where something looks wrong. "The script ran" is not done. When the render looks wrong, suspect the renderer (font substitution in LibreOffice) before the file, and say which.
 
 **Sequence into verifiable units.** Applies to multi-slide work. Build, render and check slide 1 before slide 2. For a restyle, the user approves slide 1 before the rest.
 
@@ -52,4 +52,4 @@ Each entry: when it applies, then the rule. Ported from poteto-mode's principle 
 
 **Encode lessons in structure.** Applies when the user corrects the same thing twice. Add a rule to `scripts/deck_lint.py` or `scripts/prose_lint.py`, or a token to the brand file, or a memory. A longer instruction is the last resort.
 
-**Guard the context window.** Applies to large source material (long PDFs, many MoM files, big spreadsheets). Send extraction to a subagent that returns a structured table, not prose. Keep the table in the main thread.
+**Guard the context window.** Every call re-reads the whole conversation, so context size times calls is the bill. Applies to every job, and most to large source material (long PDFs, many MoM files, big spreadsheets). Send extraction to a subagent that returns a structured table, not prose. Keep the table in the main thread.

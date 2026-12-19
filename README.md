@@ -43,6 +43,8 @@ Icons and photos need `pip install cairosvg` (and `brew install cairo` on macOS)
 
 Lessons, fingerprints and exemplars are private brand material: they live in your house-style folder, not in this repository.
 
+- **token budget:** most of a job's cost is the context re-read on every call, not the words written (one measured session: 55% context re-read, 30% cache writes, 15% output). The skill keeps one deck per fresh session, batches steps, runs the gate and lint with `--quiet`, opens the contact sheet before single slide images, uses subagents only for heavy parallel work, and ends every job with `token_audit.py --goal goal.json`. In a test, a 4-slide deck built in a fresh context cost about half of what 30 minutes of a long session cost. Output-compression skills such as caveman measured about 8.5% savings in an independent benchmark, so they are not the first lever here.
+
 ## How a job runs
 
 deck-mode follows the worker, goal, loop and orchestrator pattern used for autonomous agents, sized for document work:
@@ -75,6 +77,7 @@ The skill loads by itself for deck and document requests, or with `/deck-mode`. 
 | `scripts/learn.py` | Debrief: compares your draft with the version that was presented, proposes lessons, saves the ones you confirm, and checks new decks against them |
 | `scripts/fingerprint.py` | Measures the decks you really presented and flags a new deck that drifts from them (title length, words per slide, visuals, tables, layout repetition) |
 | `scripts/exemplars.py` | A private library of presented slides, tagged by job, with why they work, as a contact sheet to adapt from |
+| `scripts/token_audit.py` | Token audit per job from Claude Code's local session logs (like ccusage, de-duplicated per request): calls, average context, cost split, subagents, biggest tool results, images, with flags that name the fix |
 | `scripts/facts.py facts.json [--goal goal.json] [--footer]` | Checks research rows (source, date, source tier, quote length) and hands checked numbers to the gate |
 | `scripts/extract_pptx.py deck.pptx <outdir>` | Text, tables, notes and images to JSON and markdown, for restyle diffs and conversions |
 | `evals/check_output.py <case> <file>` | Grades one eval output: both linters plus the facts the brief must keep |

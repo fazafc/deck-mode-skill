@@ -110,7 +110,7 @@ def check(goal, base, render=True):
         if sd and (sd / "lessons.json").exists():
             sys.path.insert(0, str(HERE))
             from learn import check_deck
-            for lid, rule, ok, v, c in check_deck(f, sd):
+            for lid, rule, ok, v, c in check_deck(f, sd, mode):
                 if not ok:
                     fails.append(f"lesson-missed: {lid} {c['metric']}={v if not isinstance(v, float) else round(v, 2)} "
                                  f"({'max' if 'max' in c else 'min'} {c.get('max', c.get('min'))}): {rule[:80]}")

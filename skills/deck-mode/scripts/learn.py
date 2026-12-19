@@ -5,10 +5,11 @@ Usage:
   learn.py diff draft.pptx final.pptx [--out DIR]        report.md + candidates.json (nothing is saved as a lesson yet)
   learn.py accept candidates.json --ids C1,C3 --style DIR  add accepted candidates to DIR/lessons.json and DIR/lessons.md
   learn.py list --style DIR                               print the lessons
-  learn.py check deck.pptx --style DIR                    test a deck against every lesson that has a check; exit 1 on a miss
+  learn.py check deck.pptx --style DIR [--mode speaking]  test a deck against every lesson that has a check; exit 1 on a miss
 
 A lesson with a "check" is measurable (deckstats metric with min or max) and the gate enforces it through the
-goal key "style_dir". A lesson without one is guidance for the storyline and the critic.
+goal key "style_dir". Add "mode": "speaking" or "reading" to a check that holds only for that kind of deck
+(density learned from a screen deck does not bind a pre-read). A lesson without one is guidance for the storyline and the critic.
 A lesson seen in 2 or more debriefs is marked "rule": move it into the house style's DESIGN or a lint rule.
 """
 import argparse, json, re, sys
@@ -166,13 +167,16 @@ def accept(a):
     print(f"{len(L)} lessons in {p}")
 
 
-def check_deck(deck, style):
-    """Return list of (lesson id, rule, ok, actual, limit) for lessons with checks."""
+def check_deck(deck, style, mode=None):
+    """Return list of (lesson id, rule, ok, actual, limit) for lessons with checks.
+    A check with "mode" (reading or speaking) applies only to decks of that mode: a lesson learned on a
+    screen deck must not fail a dense pre-read."""
     _, L = load(style)
     s = deck_summary(slide_stats(deck)); res = []
     for l in L:
         c = l.get("check")
         if not c or c["metric"] not in s: continue
+        if c.get("mode") and mode and c["mode"] != mode: continue
         v = s[c["metric"]]
         ok = (v <= c["max"]) if "max" in c else (v >= c["min"])
         res.append((l["id"], l["rule"], ok, v, c))
@@ -186,13 +190,14 @@ def main():
     c = sp.add_parser("accept"); c.add_argument("candidates"); c.add_argument("--ids", required=True); c.add_argument("--style", required=True)
     l = sp.add_parser("list"); l.add_argument("--style", required=True)
     k = sp.add_parser("check"); k.add_argument("deck"); k.add_argument("--style", required=True)
+    k.add_argument("--mode", choices=["reading", "speaking"], help="skip lessons tied to the other mode")
     a = ap.parse_args()
     if a.cmd == "diff": diff(a)
     elif a.cmd == "accept": accept(a)
     elif a.cmd == "list":
         p = Path(a.style) / "lessons.md"; print(p.read_text() if p.exists() else "no lessons yet")
     else:
-        res = check_deck(a.deck, a.style)
+        res = check_deck(a.deck, a.style, a.mode)
         for i, r, ok, v, c in res:
             v = f"{v:.2f}" if isinstance(v, float) else v
             print(f"{'PASS' if ok else 'MISS'}  {i} {c['metric']}={v} ({'max' if 'max' in c else 'min'} {c.get('max', c.get('min'))}): {r[:90]}")

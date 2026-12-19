@@ -1,6 +1,6 @@
 ---
 name: deck-mode
-description: Operating mode for producing decks and documents that read as human-made and survive executive review. Storyline before slides, brand tokens before pixels, scripts that build and lint the file, render-and-look before done. Use whenever creating, restyling, converting, reviewing or editing a PowerPoint deck, slide, one-pager, memo, report, brief or Word document; when a deck or document needs deep research with cited sources; when a deck needs to be more visual (charts, icons, images, illustrations, less table-heavy); when the user asks to turn a rambling or spoken request into a clear, optimized prompt (jadikan prompt, rapikan permintaan, optimize this prompt); and for /deck-mode. Load alongside the pptx or docx skill, which own file mechanics.
+description: Operating mode for producing decks and documents that read as human-made and survive executive review. Storyline before slides, brand tokens before pixels, scripts that build and lint the file, render-and-look before done. Use whenever creating, restyling, converting, reviewing or editing a PowerPoint deck, slide, one-pager, memo, report, brief or Word document; when a deck or document needs deep research with cited sources; when a deck needs to be more visual (charts, icons, images, illustrations, less table-heavy); when the user asks to turn a rambling or spoken request into a clear, optimized prompt (jadikan prompt, rapikan permintaan, optimize this prompt); when a final or presented version exists to learn from, or output reads as generic or AI-made; and for /deck-mode. Load alongside the pptx or docx skill, which own file mechanics.
 ---
 
 # Deck mode
@@ -20,6 +20,8 @@ These triggers fire every time. The principles in `principles.md` explain each o
 - **Recurring format** (status update, MoM follow-up, decision memo, agenda) → open its file in `references/formats/` and follow it. A house-style skill's own formats win.
 - **Before any build** → write `goal.json` next to the output: the file, audience, message, mode, slide or page ceiling, the facts that must appear (`must_contain`), and for a restyle `same_content_as`. Keys are listed in `scripts/gate.py`. This is the acceptance contract. Change it only when the user changes the ask, then rerun the gate with `--reset`.
 - **Before any slide** → write the storyline per `references/storyline.md`: one action title per slide, read top to bottom as a paragraph. No storyline, no build.
+- **Before the storyline, for a house style that has learned material** → read its `lessons.md`, open its exemplar sheet, and put `"style_dir"` in goal.json. The fingerprint of presented decks decides title length, density and layout variety, not this skill's generic rules. Each slide names the exemplar it adapts.
+- **After every delivery** → ask once where the presented version is. When it exists, run `playbooks/debrief.md`: diff, confirm lessons with the user, save, feed the exemplar library and the fingerprint.
 - **Before any pixel** → pick the brand. A house-style skill for this audience (a separate skill that names it), a named brand, or a row in `references/brands.md` wins over everything in this skill.
 - **Every number on a slide** → trace it to a source line. Derived numbers name their formula in the footer. A number with no source is marked `perlu dikonfirmasi` / `to confirm`, never invented.
 - **Building** → write a generator script in a scratch folder (python-pptx or pptxgenjs per the pptx skill, python-docx or docx-js per the docx skill). Never hand-place 30 shapes in a chat turn. The script is the artifact the next revision reruns.
@@ -47,7 +49,7 @@ Core set, in one line each:
 6. **Build the lever.** Generator script plus lint, not manual placement.
 7. **Prove it rendered.** Judge the PNG, not the code.
 8. **Exhaust the design space.** Variants for open visual questions.
-9. **Encode lessons in structure.** A correction the user gives twice becomes a lint rule or a brand token, not a longer prompt.
+9. **Encode lessons in structure.** A correction the user gives twice becomes a lint rule or a brand token, not a longer prompt. The final version the Director presented is the strongest correction there is: diff it, every time.
 10. **Reader load.** Count what the eye must parse. Fewer boxes, fewer colors, fewer fonts.
 
 ## Autonomy
@@ -106,6 +108,7 @@ Match the task, open `playbooks/<name>.md`, and copy its steps into the task lis
 | Facts, numbers or a landscape must be researched first | `research` |
 | New deck from a brief, notes, MoM or data | `new-deck` |
 | Deck is too text or table heavy, or will be presented | `visual` |
+| A presented or final version exists for something drafted; "what did they change"; output feels generic | `debrief` |
 | New Word document, memo, report, brief, one-pager | `document` |
 | Change template or style, keep content | `restyle` |
 | PDF, image or old deck into editable PPTX | `convert` |
@@ -125,6 +128,9 @@ Large jobs (more than 12 slides, several source files, or several decks) → spl
 | `scripts/gate.py goal.json [--no-render] [--reset]` | The acceptance gate: linters, facts, slide or page count, content kept, render. PASS, FAIL or ESCALATE, with a round count |
 | `scripts/visuals.py` (import in the generator) | Native editable charts (bar, line, donut, waterfall), big number, progress bar, icon row, process flow, timeline, cropped photo, credit line, status dot |
 | `scripts/fetch_assets.py icon-search / icon / image` | Icons from Iconify (Lucide, Tabler, Phosphor, Material; free licenses) as brand-colored PNG; photos and illustrations from Openverse filtered to commercial use, with a contact sheet and credits.json |
+| `scripts/learn.py diff / accept / list / check` | Draft vs presented version: measures, slide matching, candidate lessons; saves confirmed lessons to the house style and checks decks against them |
+| `scripts/fingerprint.py build / compare` | Measures the decks the user really presented (title length, words per slide, visual and table share, layout repetition) and flags drift in a new deck |
+| `scripts/exemplars.py add / list / sheet` | Library of presented slides with why they work, tagged by job, as a contact sheet to adapt from |
 | `scripts/facts.py facts.json [--goal goal.json] [--footer]` | Checks research rows: source, date, tiers, quote length. Hands on-slide values to the gate and prints footer source lines. Refuses the handoff while any ERROR remains |
 | `scripts/extract_pptx.py deck.pptx <outdir>` (or `--titles deck.pptx`) | Slide titles, text, tables, notes and images to `content.json`, `content.md` and `assets/`. The inventory for `restyle`, `convert` and `review` |
 

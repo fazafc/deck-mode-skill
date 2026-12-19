@@ -39,6 +39,10 @@ deck-mode borrows specific ideas from other skills listed in [awesome-claude-ski
 
 Icons and photos need `pip install cairosvg` (and `brew install cairo` on macOS). Image credits come from Openverse; check each license before external publication.
 
+- **debrief (learning):** the strongest feedback is the version that was actually presented. `learn.py diff draft.pptx final.pptx` shows what changed and proposes lessons; you confirm which to keep; a lesson seen twice becomes a rule. Presented decks also build a style fingerprint and an exemplar library, so the next deck is measured against how you really present, not against generic consulting rules. In a first test the fingerprint showed generated decks used 9 to 18 word titles where the presented decks used about 5.
+
+Lessons, fingerprints and exemplars are private brand material: they live in your house-style folder, not in this repository.
+
 ## How a job runs
 
 deck-mode follows the worker, goal, loop and orchestrator pattern used for autonomous agents, sized for document work:
@@ -68,6 +72,9 @@ The skill loads by itself for deck and document requests, or with `/deck-mode`. 
 | `scripts/gate.py goal.json` | The acceptance gate. Runs both linters, the facts the goal requires, slide or page limits, a content check for restyles, and the render. Prints PASS, FAIL or ESCALATE, and counts fix rounds (4 by default) |
 | `scripts/visuals.py` | Helpers for generators: native editable charts (bar, line, donut, waterfall), big number, progress bar, icon row, process flow, timeline, cropped photo with credit |
 | `scripts/fetch_assets.py` | Icons from the Iconify API (Lucide, Tabler, Phosphor, Material Symbols) as brand-colored PNG; photos and illustrations from Openverse, filtered to licenses that allow commercial use and changes, with a contact sheet and `credits.json` |
+| `scripts/learn.py` | Debrief: compares your draft with the version that was presented, proposes lessons, saves the ones you confirm, and checks new decks against them |
+| `scripts/fingerprint.py` | Measures the decks you really presented and flags a new deck that drifts from them (title length, words per slide, visuals, tables, layout repetition) |
+| `scripts/exemplars.py` | A private library of presented slides, tagged by job, with why they work, as a contact sheet to adapt from |
 | `scripts/facts.py facts.json [--goal goal.json] [--footer]` | Checks research rows (source, date, source tier, quote length) and hands checked numbers to the gate |
 | `scripts/extract_pptx.py deck.pptx <outdir>` | Text, tables, notes and images to JSON and markdown, for restyle diffs and conversions |
 | `evals/check_output.py <case> <file>` | Grades one eval output: both linters plus the facts the brief must keep |

@@ -17,6 +17,10 @@ goal.json, written in the framing step (all keys optional except "file"):
   "same_content_as": "old.pptx",       restyle: every text item of the old deck must still be there
   "titles_are_sentences": true,        every slide title has 4+ words (Agenda/Appendix exempt)
   "min_visual_ratio": 0.5,            share of content slides with a chart, picture, diagram or big number
+  "style_dir": "~/.claude/skills/<house-style>",  learned style: fingerprint.json (drift from presented decks)
+                                       and lessons.json (measurable lessons from debriefs); turns off the
+                                       generic titles_are_sentences rule, the fingerprint decides titles
+  "max_style_drift": 1,                style metrics allowed outside the presented-deck range (default 1)
   "max_warn": 5,                       lint WARN budget; omit for no limit
   "max_rounds": 4                      default 4
 }
@@ -95,7 +99,22 @@ def check(goal, base, render=True):
             if ratio < goal["min_visual_ratio"]:
                 fails.append(f"visual-ratio: {ratio:.0%} of content slides have a visual, goal {goal['min_visual_ratio']:.0%}; "
                              f"text or table only: slides {plain} (playbooks/visual.md)")
-        if goal.get("titles_are_sentences", True):
+        sd = Path(goal["style_dir"]).expanduser() if goal.get("style_dir") else None
+        if sd and (sd / "fingerprint.json").exists():
+            sys.path.insert(0, str(HERE))
+            from fingerprint import drift
+            _, dr = drift(f, sd / "fingerprint.json")
+            lim = goal.get("max_style_drift", 1)
+            (fails if len(dr) > lim else info).extend(
+                f"style-drift: {msg}" for _, _, _, msg in dr)
+        if sd and (sd / "lessons.json").exists():
+            sys.path.insert(0, str(HERE))
+            from learn import check_deck
+            for lid, rule, ok, v, c in check_deck(f, sd):
+                if not ok:
+                    fails.append(f"lesson-missed: {lid} {c['metric']}={v if not isinstance(v, float) else round(v, 2)} "
+                                 f"({'max' if 'max' in c else 'min'} {c.get('max', c.get('min'))}): {rule[:80]}")
+        if goal.get("titles_are_sentences", not (sd and (sd / "fingerprint.json").exists())):
             for i, t in enumerate(titles, 1):
                 if norm(t) not in TITLE_EXEMPT and len(t.split()) < 4:
                     fails.append(f"topic-title: slide {i} title {t!r} does not state a finding")

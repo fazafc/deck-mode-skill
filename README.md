@@ -1,6 +1,6 @@
 # deck-mode
 
-A Claude skill for making PowerPoint decks and Word documents that hold up in an executive review. It sets the order of work: storyline first, then brand tokens, then a script that builds the file, then a render and two linters before the work counts as done.
+A Claude skill for making PowerPoint decks and Word documents that hold up in an executive review. It also researches the facts a deck needs, with cited sources, and turns a rambling request into a clear prompt. It sets the order of work: storyline first, then brand tokens, then a script that builds the file, then a render and two linters before the work counts as done.
 
 ## Inspired by poteto-mode
 
@@ -30,6 +30,11 @@ deck-mode borrows specific ideas from other skills listed in [awesome-claude-ski
 | [brand-guidelines](https://github.com/anthropics/skills/tree/main/skills/brand-guidelines) by Anthropic | A brand as its own small skill that deck-mode defers to | `references/brands.md` |
 | [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) by Anthropic | Trigger tests and output tests for the skill itself | `evals/` |
 
+## Two front doors
+
+- **brief:** paste a messy, spoken-style request in any language. You get back a structured prompt (goal, context, inputs, task, constraints, output, done-when, assumptions) and a table showing where each thing you said went. Facts you gave are kept word for word; anything the skill had to assume is marked. Uses the four questions from poteto's `sharpen`.
+- **research:** for a deck or document that needs outside facts. The question is split into sub-questions, sources are ranked in three tiers (official and primary first), every number gets a row in `facts.json` with its source and date, and `facts.py` refuses to pass a weak number on to a slide.
+
 ## How a job runs
 
 deck-mode follows the worker, goal, loop and orchestrator pattern used for autonomous agents, sized for document work:
@@ -57,6 +62,7 @@ The skill loads by itself for deck and document requests, or with `/deck-mode`. 
 | `scripts/deck_lint.py deck.pptx [--mode reading\|speaking]` | Off-slide shapes, text overflow measured with the installed font files, auto-grow boxes, table growth, small text, topic titles, leftover placeholders, workflow text, accent bars under titles, shadows, gradients, palette size, a LibreOffice shadow mismatch and dead space at the bottom. Exit 1 on ERROR |
 | `scripts/prose_lint.py <file>` | Unslop rules for .pptx, .docx, .md and .txt, English and Indonesian. Exit 1 on ERROR |
 | `scripts/gate.py goal.json` | The acceptance gate. Runs both linters, the facts the goal requires, slide or page limits, a content check for restyles, and the render. Prints PASS, FAIL or ESCALATE, and counts fix rounds (4 by default) |
+| `scripts/facts.py facts.json [--goal goal.json] [--footer]` | Checks research rows (source, date, source tier, quote length) and hands checked numbers to the gate |
 | `scripts/extract_pptx.py deck.pptx <outdir>` | Text, tables, notes and images to JSON and markdown, for restyle diffs and conversions |
 | `evals/check_output.py <case> <file>` | Grades one eval output: both linters plus the facts the brief must keep |
 

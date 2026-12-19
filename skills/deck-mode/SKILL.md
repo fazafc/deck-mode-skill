@@ -1,6 +1,6 @@
 ---
 name: deck-mode
-description: Operating mode for producing decks and documents that read as human-made and survive executive review. Storyline before slides, brand tokens before pixels, scripts that build and lint the file, render-and-look before done. Use whenever creating, restyling, converting, reviewing or editing a PowerPoint deck, slide, one-pager, memo, report, brief or Word document, and for /deck-mode. Load alongside the pptx or docx skill, which own file mechanics.
+description: Operating mode for producing decks and documents that read as human-made and survive executive review. Storyline before slides, brand tokens before pixels, scripts that build and lint the file, render-and-look before done. Use whenever creating, restyling, converting, reviewing or editing a PowerPoint deck, slide, one-pager, memo, report, brief or Word document; when a deck or document needs deep research with cited sources; when the user asks to turn a rambling or spoken request into a clear, optimized prompt (jadikan prompt, rapikan permintaan, optimize this prompt); and for /deck-mode. Load alongside the pptx or docx skill, which own file mechanics.
 ---
 
 # Deck mode
@@ -13,6 +13,8 @@ Paths below are relative to this folder: `~/.claude/skills/deck-mode/`.
 
 These triggers fire every time. The principles in `principles.md` explain each one.
 
+- **Long, spoken-style or mixed-language request**, or the user asks for a prompt → run `playbooks/brief.md` first: turn it into a structured prompt, show it with a mapping of what they said, then act on it.
+- **The artifact needs facts the user did not give** → `playbooks/research.md`: sub-questions, tiered sources, a checked `facts.json`, then the storyline. No researched number reaches a slide without a source row.
 - **First message** → triage per Autonomy, then restate the audience, the one decision or message the artifact must land, the smallest artifact that lands it (slide count, page count), and the density mode: **reading** (pre-read, handout, async) or **speaking** (shown live). Then proceed.
 - **Recurring format** (status update, MoM follow-up, decision memo, agenda) → open its file in `references/formats/` and follow it. A house-style skill's own formats win.
 - **Before any build** → write `goal.json` next to the output: the file, audience, message, mode, slide or page ceiling, the facts that must appear (`must_contain`), and for a restyle `same_content_as`. Keys are listed in `scripts/gate.py`. This is the acceptance contract. Change it only when the user changes the ask, then rerun the gate with `--reset`.
@@ -82,6 +84,8 @@ No claim of done, fixed or correct without proof from this turn. Old runs, "shou
 | Claim | Proof required this turn | Not proof |
 |---|---|---|
 | The deck is done | `gate.py goal.json` printed PASS on the final file, and you opened every PNG it listed | The script ran without errors |
+| Research is done | `facts.py facts.json` exits 0, and the reply names what was not checked | Many sources were read |
+| The prompt keeps what the user said | The mapping table lists every item from their message, used or dropped with a reason | It reads well |
 | The storyline holds | The critic's scores, with each finding applied or rejected with a reason | You re-read it yourself |
 | Text fits | The PNG shows it fitting, or lint shows no T1/T2 and you say the render agrees | Lint alone when fonts were substituted |
 | Numbers are right | Each number checked against the facts table or source line | It was copied carefully |
@@ -97,6 +101,8 @@ Match the task, open `playbooks/<name>.md`, and copy its steps into the task lis
 
 | Task | Playbook |
 |---|---|
+| Rambling request, or "make this a good prompt" | `brief` |
+| Facts, numbers or a landscape must be researched first | `research` |
 | New deck from a brief, notes, MoM or data | `new-deck` |
 | New Word document, memo, report, brief, one-pager | `document` |
 | Change template or style, keep content | `restyle` |
@@ -115,6 +121,7 @@ Large jobs (more than 12 slides, several source files, or several decks) → spl
 | `scripts/deck_lint.py deck.pptx [--mode reading\|speaking] [--slides 2,3] [--safe-bottom 6.75]` | Geometry and structure: off-slide, text overflow from real font metrics, auto-grow boxes, table growth, small text, topic titles, leftover placeholders, workflow text, accent bars, shadows, gradients, palette size, dead space at the bottom. Exit 1 on ERROR |
 | `scripts/prose_lint.py <file>` (.pptx, .docx, .md or .txt) | Unslop rules in English and Indonesian. Exit 1 on ERROR |
 | `scripts/gate.py goal.json [--no-render] [--reset]` | The acceptance gate: linters, facts, slide or page count, content kept, render. PASS, FAIL or ESCALATE, with a round count |
+| `scripts/facts.py facts.json [--goal goal.json] [--footer]` | Checks research rows: source, date, tiers, quote length. Hands on-slide values to the gate and prints footer source lines. Refuses the handoff while any ERROR remains |
 | `scripts/extract_pptx.py deck.pptx <outdir>` (or `--titles deck.pptx`) | Slide titles, text, tables, notes and images to `content.json`, `content.md` and `assets/`. The inventory for `restyle`, `convert` and `review` |
 
 Density floors used by `--mode`: reading deck ERROR under 7 pt, WARN under 9 pt. Speaking deck ERROR under 14 pt, WARN under 18 pt. Footers are exempt from the WARN.
@@ -133,7 +140,7 @@ Kept from poteto-mode: the router shape, triggers in the main file, principles r
 
 Changed: "never block on the human" became "show a render before overwriting", because a reviewer of executive material usually wants a preview first, and restyles go slide by slide. Cursor model routing and PR shipping were dropped. Lint rules replace prose rules wherever a rule could be checked by a script.
 
-Adopted from other skills: reading and speaking density modes, split-don't-shrink, the three-preview mix and the PPTX extractor idea from frontend-slides (Zara Zhang). One file per recurring format from Anthropic's internal-comms. The evidence table from superpowers' verification-before-completion and the triage from its brainstorming skill (Jesse Vincent). A brand as its own skill from Anthropic's brand-guidelines. Trigger and output evals from Anthropic's skill-creator. The goal file, round cap and escalation, and the blind critic follow the worker, goal, loop and orchestrator harness pattern for autonomous agents.
+Adopted from other skills: reading and speaking density modes, split-don't-shrink, the three-preview mix and the PPTX extractor idea from frontend-slides (Zara Zhang). One file per recurring format from Anthropic's internal-comms. The evidence table from superpowers' verification-before-completion and the triage from its brainstorming skill (Jesse Vincent). A brand as its own skill from Anthropic's brand-guidelines. Trigger and output evals from Anthropic's skill-creator. The brief playbook uses the four questions of poteto's `sharpen` skill. The goal file, round cap and escalation, and the blind critic follow the worker, goal, loop and orchestrator harness pattern for autonomous agents.
 
 ## Writing the reply
 

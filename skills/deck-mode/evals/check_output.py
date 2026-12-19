@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Grade one eval output against its expectations, using the same gate as real work. No judge model.
 
-Usage: check_output.py <case-id> <output file (.pptx or .docx)>
+Usage: check_output.py <case-id> <output file (.pptx, .docx, or .md for prompt briefs)>
 Exit 1 on any failure.
 """
 import json, re, sys
@@ -16,6 +16,11 @@ def main():
     case_id, out = sys.argv[1], Path(sys.argv[2]).resolve()
     case = next(c for c in json.loads((HERE / "evals.json").read_text())["output"] if c["id"] == case_id)
     e = case["expect"]
+    if out.suffix in (".md", ".txt"):  # prompt briefs: facts kept, template present
+        text = out.read_text(encoding="utf-8").lower()
+        fails = [f"missing: {m!r}" for m in e.get("must_contain", []) if m.lower() not in text]
+        print(f"{case_id}: " + ("PASS" if not fails else "FAIL\n  - " + "\n  - ".join(fails)))
+        sys.exit(1 if fails else 0)
     goal = {k: v for k, v in e.items() if k in ("mode", "max_slides", "min_slides", "max_pages", "must_contain")}
     goal["file"] = str(out)
     fails, _ = check(goal, out.parent, render="max_pages" in e)

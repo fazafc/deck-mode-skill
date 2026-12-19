@@ -7,7 +7,10 @@
       "Turn this PDF board pack into an editable PowerPoint",
       "Write a one page decision memo asking the CFO to approve the vendor switch",
       "Review my slides before tomorrow's steering committee",
-      "Buatkan slide ringkasan MoM rapat kemarin"
+      "Buatkan slide ringkasan MoM rapat kemarin",
+      "Tolong riset dulu ukuran pasar data center di Indonesia terus bikin 2 slide buat direksi",
+      "aku mau bikin materi tapi bingung, jadi gini ya, pokoknya intinya soal AI governance tapi jangan kepanjangan, tolong jadikan prompt yang bagus",
+      "Optimize this prompt before I send it to the team"
     ],
     "should_not_trigger": [
       "Fix the failing unit test in the payment service",
@@ -21,17 +24,62 @@
     {
       "id": "status-3p",
       "prompt": "Make a one slide weekly status for my VP from these notes. Week 14-18 Dec 2026. Done: data lake migration reached 80% (was 62%), CRM go-live on 16 Dec. Next: cut over billing on 22 Dec (owner Rina), security audit kickoff 21 Dec (owner Dodi). Blocked: two vendors have not signed the SOW, needs Procurement to escalate.",
-      "expect": {"max_slides": 1, "mode": "reading", "lint_clean": true, "must_contain": ["80%", "22 Dec", "Procurement"], "title_has_number": true}
+      "expect": {
+        "max_slides": 1,
+        "mode": "reading",
+        "lint_clean": true,
+        "must_contain": [
+          "80%",
+          "22 Dec",
+          "Procurement"
+        ],
+        "title_has_number": true
+      }
     },
     {
       "id": "decision-memo",
       "prompt": "Write a decision memo (docx) asking the CFO to approve moving 40 servers to cloud. Option A: stay on-prem, Rp 12 B over 3 years. Option B: cloud, Rp 9,5 B over 3 years plus Rp 1,2 B migration. Recommend B. Decision needed by 15 Jan 2027.",
-      "expect": {"max_pages": 2, "lint_clean": true, "must_contain": ["15 Jan 2027", "Rp 9,5 B", "Rp 1,2 B"], "first_paragraph_contains": ["approve"]}
+      "expect": {
+        "max_pages": 2,
+        "lint_clean": true,
+        "must_contain": [
+          "15 Jan 2027",
+          "Rp 9,5 B",
+          "Rp 1,2 B"
+        ],
+        "first_paragraph_contains": [
+          "approve"
+        ]
+      }
     },
     {
       "id": "speaking-overflow",
       "prompt": "Make a speaking deck (I present it live, big screen) with these 9 risks, one slide if possible: vendor delay, budget cut, key person leaves, data breach, scope creep, regulation change, integration failure, low adoption, cost overrun.",
-      "expect": {"mode": "speaking", "min_slides": 2, "lint_clean": true, "must_contain": ["regulation change", "cost overrun"]}
+      "expect": {
+        "mode": "speaking",
+        "min_slides": 2,
+        "lint_clean": true,
+        "must_contain": [
+          "regulation change",
+          "cost overrun"
+        ]
+      }
+    },
+    {
+      "id": "brief-yapping",
+      "prompt": "eh jadi gini, minggu depan kan ada rapat sama EVP, terus aku pengen bikin materi soal AI adoption di unit kita, tapi jangan yang terlalu teknis ya karena EVP nya bukan orang IT, mungkin 5 slide aja cukup, oh iya data adopsinya ada di file adoption_q4.xlsx, angka utamanya 37% unit udah pakai, targetnya 60% akhir 2027, terus jangan lupa ada masalah budget lisensi, hmm tapi jangan terlalu negatif juga sih. tolong jadikan prompt yang rapi aja dulu, simpan ke brief.md",
+      "expect": {
+        "must_contain": [
+          "EVP",
+          "37%",
+          "60%",
+          "2027",
+          "adoption_q4.xlsx",
+          "GOAL:",
+          "DONE WHEN:",
+          "5 slides"
+        ]
+      }
     }
   ]
 }

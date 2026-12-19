@@ -1,6 +1,6 @@
 # deck-mode
 
-A Claude skill for making PowerPoint decks and Word documents that hold up in an executive review. It also researches the facts a deck needs, with cited sources, and turns a rambling request into a clear prompt. It sets the order of work: storyline first, then brand tokens, then a script that builds the file, then a render and two linters before the work counts as done.
+A Claude skill for making PowerPoint decks and Word documents that hold up in an executive review. It also researches the facts a deck needs, with cited sources, turns a rambling request into a clear prompt, and makes decks visual: native charts, icons and openly licensed photos. It sets the order of work: storyline first, then brand tokens, then a script that builds the file, then a render and two linters before the work counts as done.
 
 ## Inspired by poteto-mode
 
@@ -35,6 +35,10 @@ deck-mode borrows specific ideas from other skills listed in [awesome-claude-ski
 - **brief:** paste a messy, spoken-style request in any language. You get back a structured prompt (goal, context, inputs, task, constraints, output, done-when, assumptions) and a table showing where each thing you said went. Facts you gave are kept word for word; anything the skill had to assume is marked. Uses the four questions from poteto's `sharpen`.
 - **research:** for a deck or document that needs outside facts. The question is split into sub-questions, sources are ranked in three tiers (official and primary first), every number gets a row in `facts.json` with its source and date, and `facts.py` refuses to pass a weak number on to a slide.
 
+- **visual:** for decks that will be shown on a screen. Each slide gets one hero visual picked from its title (trend → line chart, ranking → sorted bar, gap to target → progress bar, parallel ideas → icon row, steps → process flow, a real place or product → its photo). Lint rule V7 and the gate key `min_visual_ratio` catch decks that are only tables and bullets.
+
+Icons and photos need `pip install cairosvg` (and `brew install cairo` on macOS). Image credits come from Openverse; check each license before external publication.
+
 ## How a job runs
 
 deck-mode follows the worker, goal, loop and orchestrator pattern used for autonomous agents, sized for document work:
@@ -62,6 +66,8 @@ The skill loads by itself for deck and document requests, or with `/deck-mode`. 
 | `scripts/deck_lint.py deck.pptx [--mode reading\|speaking]` | Off-slide shapes, text overflow measured with the installed font files, auto-grow boxes, table growth, small text, topic titles, leftover placeholders, workflow text, accent bars under titles, shadows, gradients, palette size, a LibreOffice shadow mismatch and dead space at the bottom. Exit 1 on ERROR |
 | `scripts/prose_lint.py <file>` | Unslop rules for .pptx, .docx, .md and .txt, English and Indonesian. Exit 1 on ERROR |
 | `scripts/gate.py goal.json` | The acceptance gate. Runs both linters, the facts the goal requires, slide or page limits, a content check for restyles, and the render. Prints PASS, FAIL or ESCALATE, and counts fix rounds (4 by default) |
+| `scripts/visuals.py` | Helpers for generators: native editable charts (bar, line, donut, waterfall), big number, progress bar, icon row, process flow, timeline, cropped photo with credit |
+| `scripts/fetch_assets.py` | Icons from the Iconify API (Lucide, Tabler, Phosphor, Material Symbols) as brand-colored PNG; photos and illustrations from Openverse, filtered to licenses that allow commercial use and changes, with a contact sheet and `credits.json` |
 | `scripts/facts.py facts.json [--goal goal.json] [--footer]` | Checks research rows (source, date, source tier, quote length) and hands checked numbers to the gate |
 | `scripts/extract_pptx.py deck.pptx <outdir>` | Text, tables, notes and images to JSON and markdown, for restyle diffs and conversions |
 | `evals/check_output.py <case> <file>` | Grades one eval output: both linters plus the facts the brief must keep |

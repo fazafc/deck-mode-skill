@@ -10,7 +10,8 @@
       "Buatkan slide ringkasan MoM rapat kemarin",
       "Tolong riset dulu ukuran pasar data center di Indonesia terus bikin 2 slide buat direksi",
       "aku mau bikin materi tapi bingung, jadi gini ya, pokoknya intinya soal AI governance tapi jangan kepanjangan, tolong jadikan prompt yang bagus",
-      "Optimize this prompt before I send it to the team"
+      "Optimize this prompt before I send it to the team",
+      "Deck ini kebanyakan tabel, bikin lebih visual dong pakai chart, icon, dan gambar"
     ],
     "should_not_trigger": [
       "Fix the failing unit test in the payment service",
@@ -78,6 +79,20 @@
           "GOAL:",
           "DONE WHEN:",
           "5 slides"
+        ]
+      }
+    },
+    {
+      "id": "visual-deck",
+      "prompt": "Make a 4-slide deck for a town hall (shown on screen) on our AI adoption: 37% of units use AI today vs a 60% target by end of 2027; adoption by unit: Finance 62%, HR 48%, Network 35%, Sales 22%, Legal 9%; 3 enablers: training, licenses, data access; rollout steps Q1 pilot, Q2 scale to 5 units, Q3 all units, Q4 review. Use charts, icons and at least one relevant photo with credit.",
+      "expect": {
+        "max_slides": 5,
+        "min_visual_ratio": 1.0,
+        "mode": "speaking",
+        "must_contain": [
+          "37%",
+          "60%",
+          "2027"
         ]
       }
     }

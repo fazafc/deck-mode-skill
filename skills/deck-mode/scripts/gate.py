@@ -16,6 +16,7 @@ goal.json, written in the framing step (all keys optional except "file"):
   "must_not_contain": ["Option A"],
   "same_content_as": "old.pptx",       restyle: every text item of the old deck must still be there
   "titles_are_sentences": true,        every slide title has 4+ words (Agenda/Appendix exempt)
+  "min_visual_ratio": 0.5,            share of content slides with a chart, picture, diagram or big number
   "max_warn": 5,                       lint WARN budget; omit for no limit
   "max_rounds": 4                      default 4
 }
@@ -82,6 +83,18 @@ def check(goal, base, render=True):
         if "max_warn" in goal and len(warns) > goal["max_warn"]:
             fails.append(f"warn-budget: {len(warns)} lint WARN, budget {goal['max_warn']}")
         info += [f"lint {l}" for l in warns]
+        if "min_visual_ratio" in goal:
+            sys.path.insert(0, str(HERE))
+            from deck_lint import visual_kinds, content_slides
+            from pptx import Presentation
+            prs = Presentation(f)
+            cs = content_slides(prs)
+            area = prs.slide_width * prs.slide_height
+            plain = [sn for sn, _ in cs if not visual_kinds(prs.slides[sn - 1], area)]
+            ratio = 1 - len(plain) / len(cs) if cs else 1
+            if ratio < goal["min_visual_ratio"]:
+                fails.append(f"visual-ratio: {ratio:.0%} of content slides have a visual, goal {goal['min_visual_ratio']:.0%}; "
+                             f"text or table only: slides {plain} (playbooks/visual.md)")
         if goal.get("titles_are_sentences", True):
             for i, t in enumerate(titles, 1):
                 if norm(t) not in TITLE_EXEMPT and len(t.split()) < 4:

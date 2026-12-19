@@ -12,6 +12,7 @@ Checks (rule ids are stable, cite them in fixes):
   T1 overflow             multi-line text taller than its box (font-aware)     ERROR >150%, WARN >120%
   T2 table-grow           table rows grow past the slide bottom / safe area    ERROR / WARN
   T3 small-text           under the --mode floor: reading ERROR <7 pt, WARN <9; speaking ERROR <14, WARN <18
+                          (source, credit and page-number lines in the footer zone keep the 7 pt floor)
   T4 fonts                more than 2 font families on the deck                WARN
   T5 overlap              two text boxes overlap without one containing the other WARN
   S1 topic-title          title of 1-2 words (Agenda/Appendix exempt)          WARN
@@ -24,6 +25,8 @@ Checks (rule ids are stable, cite them in fixes):
   V4 palette              more than 6 distinct solid fill colors on the deck   WARN
   V6 render-mismatch       shadow cancelled by empty effectLst still shows in LibreOffice  WARN
   V5 centered-body        multi-line body text centered                        WARN
+  V7 no-visual            content slide with no chart, picture, diagram or big number: speaking WARN per slide;
+                          reading WARN once when under half the content slides have one
 """
 import argparse, json, math, re, sys
 from pptx import Presentation
@@ -157,6 +160,54 @@ def all_shapes(shapes, group=False):
         else:
             yield s, group
 
+DIAGRAM_SHAPES = {"CHEVRON", "PENTAGON", "OVAL", "ISOSCELES_TRIANGLE", "RIGHT_ARROW", "DOWN_ARROW", "LEFT_ARROW",
+                  "UP_ARROW", "DONUT", "BLOCK_ARC", "HEXAGON", "DIAMOND", "FLOWCHART_PROCESS", "CIRCULAR_ARROW"}
+
+
+def visual_kinds(slide, slide_area):
+    """What carries the eye on a slide: chart; picture (4-95% of the slide, so not a background or a logo);
+    icons (3+ small pictures); diagram (3+ non-rectangle shapes of 0.5%+ each, or 2+ long connectors);
+    big-number (a short 24 pt+ run with a digit). Tables, text boxes, logos and status dots do not count."""
+    kinds, diag, conn, small = set(), 0, 0, 0
+    for s, _ in all_shapes(slide.shapes, group=True):
+        frac = (s.width or 0) * (s.height or 0) / slide_area
+        if getattr(s, "has_chart", False) and s.has_chart: kinds.add("chart")
+        elif s.shape_type == MSO_SHAPE_TYPE.PICTURE:
+            if 0.04 <= frac < 0.95: kinds.add("picture")
+            elif 0.0005 <= frac < 0.04: small += 1
+        elif s.shape_type == MSO_SHAPE_TYPE.LINE or s._element.tag.endswith("}cxnSp"):
+            if max(s.width or 0, s.height or 0) > 914400: conn += 1
+        elif s.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE and frac >= 0.005:
+            try:
+                if s.auto_shape_type is not None and s.auto_shape_type.name in DIAGRAM_SHAPES: diag += 1
+            except (ValueError, NotImplementedError):
+                pass
+        if getattr(s, "has_text_frame", False) and s.has_text_frame:
+            for p in s.text_frame.paragraphs:
+                for r in p.runs:
+                    if r.font.size and r.font.size.pt >= 24 and len(r.text.strip()) <= 24 and re.search(r"\d", r.text):
+                        kinds.add("big-number")
+    if diag >= 3 or conn >= 2: kinds.add("diagram")
+    if small >= 3: kinds.add("icons")
+    return kinds
+
+
+def content_slides(prs):
+    """(slide number, title) of slides that carry content: not the cover of a 3+ slide deck, not agenda/appendix."""
+    out = []
+    for sn, slide in enumerate(prs.slides, 1):
+        t = slide.shapes.title.text_frame.text.strip() if slide.shapes.title is not None else ""
+        if not t:
+            texts = [s for s in slide.shapes if getattr(s, "has_text_frame", False) and s.text_frame.text.strip()]
+            t = texts[0].text_frame.text.strip() if texts else ""
+        texts_n = sum(1 for s in slide.shapes if getattr(s, "has_text_frame", False) and s.text_frame.text.strip())
+        if len(prs.slides) > 2 and sn == 1 and texts_n <= 4 and not any(s.has_table for s in slide.shapes
+                                                                        if hasattr(s, "has_table")): continue  # cover
+        if t.lower().split("\n")[0] in TITLE_EXEMPT: continue
+        out.append((sn, t))
+    return out
+
+
 def fill_hex(s):
     try:
         if s.fill.type == 1 and s.fill.fore_color and s.fill.fore_color.type is not None:
@@ -259,9 +310,14 @@ def main():
             if not txt: continue
             if META_RE.search(txt): add("ERROR", sn, "S4", name, f"workflow text: {META_RE.search(txt).group(0)!r}")
             dflt = default_size(s)
+            # source, credit and page-number lines in the footer zone are read up close, not from the back row:
+            # in speaking mode they keep the reading floor
+            footer = y >= SH * 0.88 or (y + h >= SH * 0.88 and h <= 0.5 and re.match(r"(source|sumber|photo|foto|image|credit|note|catatan|\d+$)", txt, re.I))
+            floor_e = min(a.min_pt, 7.0) if footer else a.min_pt
             for p in tf.paragraphs:
                 sz = runs_size(p, dflt)
-                if p.text.strip() and sz < a.min_pt: note_small(sn, sz, err=True)
+                if p.text.strip() and sz < floor_e: note_small(sn, sz, err=True)
+                elif footer: continue
                 elif p.text.strip() and sz < a.warn_pt and y < safe: note_small(sn, sz)
             if not in_group and w and h:
                 l, r, t, b = insets(tf)
@@ -335,6 +391,15 @@ def main():
             add("ERROR", sn, "T3", "-", f"{ne} paragraphs under {a.min_pt:g} pt (smallest {mn:g} pt); {a.mode} deck floor; split the slide instead of shrinking")
             continue
         add("WARN", sn, "T3", "-", f"{n} paragraphs under {a.warn_pt:g} pt (smallest {mn:g} pt); {a.mode} deck floor; split the slide instead of shrinking")
+    content = [sn for sn, _ in content_slides(prs) if not only or sn in only]
+    area = prs.slide_width * prs.slide_height
+    plain = [sn for sn in content if not visual_kinds(prs.slides[sn - 1], area)]
+    if a.mode == "speaking":
+        for sn in plain:
+            add("WARN", sn, "V7", "-", "no chart, picture, diagram or big number; pick the visual from references/visuals.md")
+    elif content and len(plain) > len(content) / 2:
+        add("WARN", 0, "V7", "-", f"{len(plain)} of {len(content)} content slides are text or table only (slides {plain}); "
+            "a deck for showing needs visuals, see references/visuals.md")
     if len(fonts) > 2: add("WARN", 0, "T4", "-", f"{len(fonts)} font families: {sorted(fonts)}")
     solid = {f for f in fills if f.upper() not in ("FFFFFF", "000000")}
     if len(solid) > 6: add("WARN", 0, "V4", "-", f"{len(solid)} distinct fill colors: {sorted(solid)}")

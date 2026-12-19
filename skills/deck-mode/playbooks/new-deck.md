@@ -6,7 +6,7 @@
 2. **Goal file.** Write `goal.json` from step 1: file, audience, message, mode, `max_slides`, `must_contain` with every number and name the deck must carry.
 3. **Extract.** Pull facts from the sources into a table (`facts.md` or a list in the generator): fact, value, source location. Large sources go to a subagent per `worker.md`.
 4. **Storyline.** Write action titles per `references/storyline.md`. Read them alone in order. Fix gaps before any layout.
-5. **Layout map.** For each slide pick one layout from `references/storyline.md#layout-patterns`. Vary them. No two consecutive slides with the same layout unless they are a series.
+5. **Layout and visual map.** For each slide pick one layout from `references/storyline.md#layout-patterns` and its hero visual from `references/visuals.md` (chart, photo, icon row, diagram, big number). Vary them. No two consecutive slides with the same layout unless they are a series. A deck for showing follows `playbooks/visual.md`: fetch icons and photos with `scripts/fetch_assets.py`, draw with `scripts/visuals.py`, set `min_visual_ratio` in goal.json.
 6. **Slide 1 by hand.** Write the generator with the brand constants block. Build only slide 1. Run `gate.py goal.json` and look at the PNG.
 7. **Extend.** Add the rest of the slides to the same script. Rerun `gate.py` after each 3 slides. Mind the round cap: a repeat failure means rethink, not patch.
 8. **Fact check.** Every number on every slide against the facts table. Missing facts stay marked.

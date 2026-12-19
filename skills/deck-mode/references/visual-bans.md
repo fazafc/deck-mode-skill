@@ -6,7 +6,9 @@ Each ban has a replacement. Brand rules override this list: a house style with A
 |---|---|---|
 | Accent line or bar under the title | Nothing. Hierarchy comes from size and weight | yes |
 | Decorative color strip on a card edge | No strip. Group with whitespace or one panel fill | yes |
-| One icon per bullet | No icons, or one icon for the slide's key idea | no |
+| An icon glued to every bullet of a text list | Icons as a component: an icon row or grid where each icon sits over a 2 to 6 word label (references/visuals.md) | no |
+| Generic stock photo (handshake, puzzle, lightbulb, people pointing at a screen) | A photo of the real subject (the site, the product, the place), a native chart, or no image | no |
+| A slide that is only a table or only bullets, in a deck for showing | The visual that carries the message: chart, big number, icon row, diagram, image (references/visuals.md) | yes, V7 |
 | Shadow on every shape | No shadow. Flat objects | yes |
 | Evenly distributed palette, 4+ accents | One dominant color plus one sharp accent, greys for the rest | yes, counts fill colors |
 | Pie chart with more than 4 slices | Sorted bar chart | no |

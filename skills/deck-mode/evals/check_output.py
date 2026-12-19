@@ -21,7 +21,7 @@ def main():
         fails = [f"missing: {m!r}" for m in e.get("must_contain", []) if m.lower() not in text]
         print(f"{case_id}: " + ("PASS" if not fails else "FAIL\n  - " + "\n  - ".join(fails)))
         sys.exit(1 if fails else 0)
-    goal = {k: v for k, v in e.items() if k in ("mode", "max_slides", "min_slides", "max_pages", "must_contain")}
+    goal = {k: v for k, v in e.items() if k in ("mode", "max_slides", "min_slides", "max_pages", "must_contain", "min_visual_ratio")}
     goal["file"] = str(out)
     fails, _ = check(goal, out.parent, render="max_pages" in e)
     _, titles, items = texts_of(out)

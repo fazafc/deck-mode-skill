@@ -1,6 +1,6 @@
 ---
 name: deck-mode
-description: Operating mode for producing decks and documents that read as human-made and survive executive review. Storyline before slides, brand tokens before pixels, scripts that build and lint the file, render-and-look before done. Use whenever creating, restyling, converting, reviewing or editing a PowerPoint deck, slide, one-pager, memo, report, brief or Word document; when a deck or document needs deep research with cited sources; when the user asks to turn a rambling or spoken request into a clear, optimized prompt (jadikan prompt, rapikan permintaan, optimize this prompt); and for /deck-mode. Load alongside the pptx or docx skill, which own file mechanics.
+description: Operating mode for producing decks and documents that read as human-made and survive executive review. Storyline before slides, brand tokens before pixels, scripts that build and lint the file, render-and-look before done. Use whenever creating, restyling, converting, reviewing or editing a PowerPoint deck, slide, one-pager, memo, report, brief or Word document; when a deck or document needs deep research with cited sources; when a deck needs to be more visual (charts, icons, images, illustrations, less table-heavy); when the user asks to turn a rambling or spoken request into a clear, optimized prompt (jadikan prompt, rapikan permintaan, optimize this prompt); and for /deck-mode. Load alongside the pptx or docx skill, which own file mechanics.
 ---
 
 # Deck mode
@@ -14,6 +14,7 @@ Paths below are relative to this folder: `~/.claude/skills/deck-mode/`.
 These triggers fire every time. The principles in `principles.md` explain each one.
 
 - **Long, spoken-style or mixed-language request**, or the user asks for a prompt → run `playbooks/brief.md` first: turn it into a structured prompt, show it with a mapping of what they said, then act on it.
+- **A deck that will be shown on a screen** → `playbooks/visual.md` after the storyline: a visual map (each slide's chart, image, icon row, diagram or big number), assets fetched with licenses, `min_visual_ratio` in goal.json. Tables and bullet lists are for appendix and pre-reads.
 - **The artifact needs facts the user did not give** → `playbooks/research.md`: sub-questions, tiered sources, a checked `facts.json`, then the storyline. No researched number reaches a slide without a source row.
 - **First message** → triage per Autonomy, then restate the audience, the one decision or message the artifact must land, the smallest artifact that lands it (slide count, page count), and the density mode: **reading** (pre-read, handout, async) or **speaking** (shown live). Then proceed.
 - **Recurring format** (status update, MoM follow-up, decision memo, agenda) → open its file in `references/formats/` and follow it. A house-style skill's own formats win.
@@ -104,6 +105,7 @@ Match the task, open `playbooks/<name>.md`, and copy its steps into the task lis
 | Rambling request, or "make this a good prompt" | `brief` |
 | Facts, numbers or a landscape must be researched first | `research` |
 | New deck from a brief, notes, MoM or data | `new-deck` |
+| Deck is too text or table heavy, or will be presented | `visual` |
 | New Word document, memo, report, brief, one-pager | `document` |
 | Change template or style, keep content | `restyle` |
 | PDF, image or old deck into editable PPTX | `convert` |
@@ -121,6 +123,8 @@ Large jobs (more than 12 slides, several source files, or several decks) → spl
 | `scripts/deck_lint.py deck.pptx [--mode reading\|speaking] [--slides 2,3] [--safe-bottom 6.75]` | Geometry and structure: off-slide, text overflow from real font metrics, auto-grow boxes, table growth, small text, topic titles, leftover placeholders, workflow text, accent bars, shadows, gradients, palette size, dead space at the bottom. Exit 1 on ERROR |
 | `scripts/prose_lint.py <file>` (.pptx, .docx, .md or .txt) | Unslop rules in English and Indonesian. Exit 1 on ERROR |
 | `scripts/gate.py goal.json [--no-render] [--reset]` | The acceptance gate: linters, facts, slide or page count, content kept, render. PASS, FAIL or ESCALATE, with a round count |
+| `scripts/visuals.py` (import in the generator) | Native editable charts (bar, line, donut, waterfall), big number, progress bar, icon row, process flow, timeline, cropped photo, credit line, status dot |
+| `scripts/fetch_assets.py icon-search / icon / image` | Icons from Iconify (Lucide, Tabler, Phosphor, Material; free licenses) as brand-colored PNG; photos and illustrations from Openverse filtered to commercial use, with a contact sheet and credits.json |
 | `scripts/facts.py facts.json [--goal goal.json] [--footer]` | Checks research rows: source, date, tiers, quote length. Hands on-slide values to the gate and prints footer source lines. Refuses the handoff while any ERROR remains |
 | `scripts/extract_pptx.py deck.pptx <outdir>` (or `--titles deck.pptx`) | Slide titles, text, tables, notes and images to `content.json`, `content.md` and `assets/`. The inventory for `restyle`, `convert` and `review` |
 

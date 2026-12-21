@@ -157,6 +157,8 @@ Generator gotchas found in test runs:
 - **Theme shadows.** python-pptx shapes carry `effectRef idx="2"`. An empty `effectLst` hides the shadow in PowerPoint, but LibreOffice still draws it. Set every `effectRef` to `idx="0"` before saving, so the QA render matches PowerPoint (lint rule V6).
 - **Row heights.** Size a table row by its tallest cell, not only the longest column. Short columns (deadline, proof) wrap first.
 - **Indonesian "M" means miliar (billion).** "Rp40 M" is Rp 40 B. Say how you read it in the footer.
+- **No hand-written `<p:timing>` XML.** Custom entrance animations injected through python-pptx trap PowerPoint's Back key inside the main sequence, and moving `<p:par>` under the timing root makes PowerPoint ask to repair the file. Use native `<p:transition>` only (child order in `p:sld`: `cSld`, `clrMapOvr`, `transition`). Per-element animation belongs in an HTML deck, or is added by hand in PowerPoint (Animations, Fade).
+- **Real logos only.** Never draw a substitute for an organization's logo. Get the official SVG or PNG (the user, or the organization's own site) and make light and dark versions from that file. macOS `qlmanage -t` renders SVG onto opaque white: make the white pixels transparent before placing it on a dark slide.
 
 ## Port notes and credits
 

@@ -9,6 +9,32 @@ A port of poteto-mode (cursor/plugins, pstack) to document work. Poteto-mode is 
 
 Paths below are relative to this folder: `~/.claude/skills/deck-mode/`.
 
+## The trust loop
+
+The user should be able to believe "done" without opening every slide. Trust comes from the layer that stopped the fault, and the layers are not equal. Put effort at the top (after poteto's inverse pyramid):
+
+1. **Impossible by construction.** Facts in one table, brand tokens, shared helpers from `visuals.py`. The fault cannot be written. This is the thinnest layer today: prefer moving a check up here over adding one.
+2. **Caught by a script.** `gate.py`. Costs few tokens and gives the same answer every time.
+3. **Prose.** This file. Only for what a script cannot check.
+4. **The user's eyes.** The scarcest layer. Spend it on the `OPEN` and `NOT CHECKED` lines, never on finding overflow.
+
+The loop, for every deliverable:
+
+| Step | You do | What makes it hold |
+|---|---|---|
+| Contract | Write `goal.json` with `sources` and `deliverables` | The goal lock: it can get stricter, never looser, without `--reset "what the user changed"` |
+| Build | Run the generator | One script, rerun for every revision |
+| Check | `gate.py goal.json` | Text measured on the rendered page, each number traced to a source |
+| Look | Open the render | Contact sheet first |
+| Receipt | `gate.py --verify goal.json`, last command before the reply | Any edit after the PASS makes it STALE |
+| Learn | A fault found after a PASS goes into `evals/escapes.md` and `evals/selftest.py` before you fix it | The same fault cannot pass twice |
+
+Three rules no script can hold for you:
+
+- **Never argue with the gate by editing the contract.** If a check is wrong, say so, fix the check, and run `evals/selftest.py`.
+- **Declare what you added.** A promise, date, role or claim that the user did not give goes into `open` in goal.json, even when it reads well.
+- **PASS is not "correct".** Repeat the `OPEN` and `NOT CHECKED` lines in the reply.
+
 ## Non-negotiables
 
 These triggers fire every time. The principles in `principles.md` explain each one.
@@ -18,14 +44,14 @@ These triggers fire every time. The principles in `principles.md` explain each o
 - **The artifact needs facts the user did not give** → `playbooks/research.md`: sub-questions, tiered sources, a checked `facts.json`, then the storyline. No researched number reaches a slide without a source row.
 - **First message** → triage per Autonomy, then restate the audience, the one decision or message the artifact must land, the smallest artifact that lands it (slide count, page count), and the density mode: **reading** (pre-read, handout, async) or **speaking** (shown live). Then proceed.
 - **Recurring format** (status update, MoM follow-up, decision memo, agenda) → open its file in `references/formats/` and follow it. A house-style skill's own formats win.
-- **Before any build** → write `goal.json` next to the output: the file, audience, message, mode, slide or page ceiling, the facts that must appear (`must_contain`), and for a restyle `same_content_as`. Keys are listed in `scripts/gate.py`. This is the acceptance contract. Change it only when the user changes the ask, then rerun the gate with `--reset`.
+- **Before any build** → write `goal.json` next to the output: the file, audience, message, mode, slide or page ceiling, the facts that must appear (`must_contain`), and for a restyle `same_content_as`. Keys are listed in `scripts/gate.py`. This is the acceptance contract. Change it only when the user changes the ask, then rerun the gate with `--reset "what the user changed"`.
 - **Before any slide** → write the storyline per `references/storyline.md`: one action title per slide, read top to bottom as a paragraph. No storyline, no build.
 - **Before the storyline, for a house style that has learned material** → read its `lessons.md`, open its exemplar sheet, and put `"style_dir"` in goal.json. The fingerprint of presented decks decides title length, density and layout variety, not this skill's generic rules. Each slide names the exemplar it adapts.
 - **After every delivery** → ask once where the presented version is. When it exists, run `playbooks/debrief.md`: diff, confirm lessons with the user, save, feed the exemplar library and the fingerprint.
 - **Before any pixel** → pick the brand. A house-style skill for this audience (a separate skill that names it), a named brand, or a row in `references/brands.md` wins over everything in this skill.
-- **Every number on a slide** → trace it to a source line. Derived numbers name their formula in the footer. A number with no source is marked `perlu dikonfirmasi` / `to confirm`, never invented.
+- **Every number on a slide** → list the original documents in `sources`, never a note you wrote yourself. The gate fails a number it cannot place; answer with `cited` (file and quote), `derived` (formula) or `planned` (who proposed it). A number with none of these is marked `perlu dikonfirmasi` / `to confirm`, never invented. Derived numbers name their formula in the footer.
 - **Building** → write a generator script in a scratch folder (python-pptx or pptxgenjs per the pptx skill, python-docx or docx-js per the docx skill). Never hand-place 30 shapes in a chat turn. The script is the artifact the next revision reruns.
-- **After every build** → `scripts/gate.py goal.json`. It runs both linters, the fact checks and the render in one go, then names what to look at: the PNGs, or the contact sheet when there are more than 3 pages. Look at it; open single PNGs only for slides that look wrong. Fix in the generator and rerun with `--quiet`.
+- **After every build** → `scripts/gate.py goal.json`. It runs both linters, the fact checks, the number trace, the render and the text measurement in one go, then names what to look at: the PNGs, or the contact sheet when there are more than 3 pages. Look at it; open single PNGs only for slides that look wrong. Fix in the generator and rerun with `--quiet`.
 - **Fix rounds** → at most 4 gate runs per goal (`max_rounds`). A failure that comes back in the next round means the approach is wrong: stop and test the assumption instead of patching again. When the gate returns ESCALATE, stop and send the escalation brief (below).
 - **Gate passes, 2+ slides or a document for a leader** → run the storyline critic per `references/critic.md`: a fresh agent that sees only the audience, the titles and the text. Its findings are warnings you decide on, not a gate.
 - **Content does not fit** → split it onto another slide or into the appendix. Never shrink text below the mode's floor to make it fit.
@@ -98,13 +124,13 @@ No claim of done, fixed or correct without proof from this turn. Old runs, "shou
 
 | Claim | Proof required this turn | Not proof |
 |---|---|---|
-| The deck is done | `gate.py goal.json` printed PASS on the final file, and you looked at the render it named (contact sheet, plus single PNGs for anything that looked wrong) | The script ran without errors |
+| The deck is done | `gate.py --verify goal.json` printed VALID after your last edit, and you looked at the render (contact sheet, plus single PNGs for anything that looked wrong) | The script ran without errors; a PASS from before the last edit |
 | The job was efficient | `token_audit.py --goal goal.json` TOKENS line in the reply, with each FLAG answered | A feeling that it was quick |
 | Research is done | `facts.py facts.json` exits 0, and the reply names what was not checked | Many sources were read |
 | The prompt keeps what the user said | The mapping table lists every item from their message, used or dropped with a reason | It reads well |
 | The storyline holds | The critic's scores, with each finding applied or rejected with a reason | You re-read it yourself |
-| Text fits | The PNG shows it fitting, or lint shows no T1/T2 and you say the render agrees | Lint alone when fonts were substituted |
-| Numbers are right | Each number checked against the facts table or source line | It was copied carefully |
+| Text fits | No `render-R1`, `R2` or `R3` in the gate, and the PNG agrees | `deck_lint` alone: it estimates |
+| Numbers are right | The gate ran with `sources`, and you read the first rows of `<deck>.trace.md` | It was copied carefully; the value stands somewhere in a source |
 | Content unchanged (restyle) | Text diff of before and after inventories, every difference explained | Slides look the same |
 | A subagent finished | You opened its output file and ran the gate on it | Its reply says done |
 | The file is saved | `ls` of the path after writing | The save call returned |
@@ -138,7 +164,11 @@ Large jobs (more than 12 slides, several source files, or several decks) → spl
 | `scripts/render.sh <file> [outdir] [dpi]` (.pptx, .docx or .pdf) | PDF plus one PNG per page and a contact sheet. Uses a private LibreOffice profile so an open LibreOffice does not block it |
 | `scripts/deck_lint.py deck.pptx [--mode reading\|speaking] [--slides 2,3] [--safe-bottom 6.75]` | Geometry and structure: off-slide, text overflow from real font metrics, auto-grow boxes, table growth, small text, topic titles, leftover placeholders, workflow text, accent bars, shadows, gradients, palette size, dead space at the bottom. Exit 1 on ERROR |
 | `scripts/prose_lint.py <file>` (.pptx, .docx, .md or .txt) | Unslop rules in English and Indonesian. Exit 1 on ERROR |
-| `scripts/gate.py goal.json [--no-render] [--reset]` | The acceptance gate: linters, facts, slide or page count, content kept, render. PASS, FAIL or ESCALATE, with a round count |
+| `scripts/gate.py goal.json [--no-render] [--reset "reason"]` | The acceptance gate: linters, facts, number trace, slide or page count, content kept, goal lock, render, measured text. PASS with a receipt, FAIL or ESCALATE, with a round count |
+| `scripts/gate.py --verify goal.json` | VALID or STALE: is the last PASS still true for the files on disk |
+| `scripts/number_trace.py goal.json` | The number trace alone, with every value that still needs a `cited`, `derived` or `planned` entry |
+| `scripts/render_check.py deck.pptx deck.pdf` | Text over text, text out of its card, text off the page, measured on the rendered page |
+| `evals/selftest.py` | Plants known faults and asserts that the gate refuses them. Run it after any change to `scripts/` |
 | `scripts/visuals.py` (import in the generator) | Native editable charts (bar, line, donut, waterfall), big number, progress bar, icon row, process flow, timeline, cropped photo, credit line, status dot |
 | `scripts/fetch_assets.py icon-search / icon / image` | Icons from Iconify (Lucide, Tabler, Phosphor, Material; free licenses) as brand-colored PNG; photos and illustrations from Openverse filtered to commercial use, with a contact sheet and credits.json |
 | `scripts/learn.py diff / accept / list / check` | Draft vs presented version: measures, slide matching, candidate lessons; saves confirmed lessons to the house style and checks decks against them |

@@ -32,6 +32,7 @@ Then list at most 3 fixes, each naming the slide and the change. No praise. No r
 4. Is the decision, ask or next step stated with an owner and a date?
 5. Would this audience understand every term without the speaker?
 6. Is there any slide the argument does not need?
+7. For each claim or promise: who would have to sign it? Name every line that is too big for the speaker's role.
 ```
 
 ## Using the answer

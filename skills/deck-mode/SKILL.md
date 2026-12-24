@@ -1,6 +1,6 @@
 ---
 name: deck-mode
-description: Operating mode for producing decks and documents that read as human-made and survive executive review. Storyline before slides, brand tokens before pixels, scripts that build and lint the file, render-and-look before done. Use whenever creating, restyling, converting, reviewing or editing a PowerPoint deck, slide, one-pager, memo, report, brief or Word document; when a deck or document needs deep research with cited sources; when a deck needs to be more visual (charts, icons, images, illustrations, less table-heavy); when the user asks to turn a rambling or spoken request into a clear, optimized prompt (jadikan prompt, rapikan permintaan, optimize this prompt); when a final or presented version exists to learn from, or output reads as generic or AI-made; and for /deck-mode. Load alongside the pptx or docx skill, which own file mechanics.
+description: Operating mode for producing decks and documents that read as human-made and survive executive review. Storyline before slides, brand tokens before pixels, scripts that build and lint the file, render-and-look before done. Use whenever creating, restyling, converting, reviewing or editing a PowerPoint deck, slide, one-pager, memo, report, brief or Word document; when a deck or document needs deep research with cited sources; when a deck needs to be more visual (charts, icons, images, illustrations, less table-heavy); when the user asks to turn a rambling or spoken request into a clear, optimized prompt (jadikan prompt, rapikan permintaan, optimize this prompt); when a final or presented version exists to learn from, or output reads as generic or AI-made; when evaluating a proposed workflow or third-party skill against a baseline; and for /deck-mode. Load alongside the pptx or docx skill, which own file mechanics.
 ---
 
 # Deck mode
@@ -154,6 +154,7 @@ Match the task, open `playbooks/<name>.md`, and copy its steps into the task lis
 | Edit specific slides of an existing deck | `edit` |
 | Critique a deck or document without changing it | `review` |
 | Open layout or chart question, or no brand given | `bakeoff` |
+| Evaluate a new skill or workflow against the current version | `iterative-learning` |
 
 Large jobs (more than 12 slides, several source files, or several decks) → split per `worker.md`: one subagent per independent section, each with its own generator file. You merge and run the gate on the whole.
 

@@ -86,6 +86,7 @@ Recurring formats (status, MoM follow-up, decision memo, agenda): `references/fo
 | `scripts/facts.py facts.json` | Research rows: source, date, tier |
 | `scripts/extract_pptx.py`, `learn.py`, `fingerprint.py`, `exemplars.py` | Read a deck; learn from the presented version |
 | `scripts/token_audit.py [--goal goal.json]` | Where the tokens went |
+| `scripts/blast.py "<old value>" <files>` | After a fact changed: where the old value still stands, notes, chart data and hidden slides included |
 | `evals/selftest.py` | Run after any change to `scripts/` |
 
 ## Escalation

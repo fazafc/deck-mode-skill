@@ -1,0 +1,79 @@
+# Orchestration for deck and document work
+
+Open for recurring, multi-stage, or multi-worker work; a small one-off edit uses the existing playbook directly. Inspired by [Noodle, v0.1.5](https://github.com/poteto/noodle), Lauren Tan (MIT). This is a manual, provider-neutral adaptation, not a Noodle installation or an autonomous merge policy. The existing deck-mode goal, gate, critic, visual review, and approval rules remain authoritative.
+
+## Schedule: choose one measurable outcome
+
+Before issuing orders, read a private state snapshot: project and session identifiers; current goal and artifact revision; backlog (priority, dependencies, blocker); active work (owner and owned files); previous attempts and receipts; available time, tools and capacity. Acknowledge changed context, never reuse a stale snapshot as permission. Choose the smallest ready item that advances the highest-priority goal end to end. Record its rationale. An empty candidate queue is valid: defer blocked items instead of running the same check again without changed inputs.
+
+Keep a candidate order separate from the active queue. Only the coordinator may promote it after confirming the exact project, revision, dependencies and non-overlapping ownership. A worker returns a receipt; it cannot silently edit the queue.
+
+## Private order (illustrative, not a runtime schema)
+
+```json
+{
+  "order_id": "deck-42-part-1",
+  "project_id": "demo-deck",
+  "session_id": "session-example",
+  "goal_revision": "goal-fingerprint",
+  "input_revision": "source-fingerprint",
+  "rationale": "Resolve a missing source before building slides",
+  "scope": ["private-draft/section-a"],
+  "dependencies": [],
+  "stages": ["execute", "quality", "reflect"],
+  "acceptance": ["source is attributable", "storyline holds", "gate VALID"],
+  "max_attempts": 2,
+  "status": "candidate"
+}
+```
+
+Generate unique order and owner IDs; use actual hashes or stable revision IDs instead of illustrative strings. Do not publish orders, private sources, contacts, receipts, or learned house-style material to a skill repository.
+
+## Execute → quality → reflect
+
+- **Execute:** Load the relevant existing playbook and worker.md. Lock the goal and input revisions; respect storyline-before-build and brand-before-pixels. Work in a separate scratch area or isolated branch; keep the previous artifact intact. Parallelize only independent sections with distinct output paths. Sequential dependencies stay sequential.
+- **Quality:** The lead verifies the exact candidate's sources, storyline and visual evidence, runs the existing gate and its final verification, and inspects the actual rendered contact sheet. Critic findings are dispositioned. A worker report is never proof. A change in input, goal, or artifact invalidates the receipt and any approval of that revision.
+- **Reflect:** Record the evidence, rejected alternatives, and one useful correction in private notes. A recurring fault belongs in a deterministic regression check or brand rule, not extra prompt text. Proposed lessons are not accepted into house style without existing debrief confirmation. Avoid running reflect or spawning agents when there is no meaningful evidence.
+
+On failure, record the root cause; retry only after a materially different fix, with a bounded attempt limit no greater than the existing gate round cap. If the attempt limit or a hard dependency is reached, leave the prior artifact unchanged and send the existing escalation brief. No implicit merge, overwrite or external delivery.
+
+## Approval boundary: fail closed
+
+Authorization is separate from a gate PASS. Before overwriting, finalizing a restyle, sending, publishing, or crossing any other approval boundary, require affirmative, action-specific approval from the authorized user that identifies this exact project, session, goal revision and artifact version. Do not derive approval from a keyword search over unrelated messages, a negative statement (such as "do not approve"), quotes, notes, worker output, a stale approval, or general silence. Even a matched project with a different version is not authority. If identity, intent or scope cannot be established, hold the candidate privately and request only the missing decision; do not discard prior evidence. This instruction is not a grant of permission and does not override platform gates.
+
+## Private receipt (illustrative)
+
+```json
+{
+  "order_id": "deck-42-part-1",
+  "project_id": "demo-deck",
+  "session_id": "session-example",
+  "goal_revision": "goal-fingerprint",
+  "input_revision": "source-fingerprint",
+  "artifact_revision": "candidate-fingerprint",
+  "status": "verified",
+  "checks": [
+    {"name": "gate --verify", "result": "VALID", "evidence": "private receipt path"},
+    {"name": "render inspection", "result": "PASS", "evidence": "private render path"}
+  ],
+  "not_checked": [],
+  "approval": {"action": "finalize", "status": "pending"},
+  "next_action": "hold candidate for approval"
+}
+```
+
+Possible status values: verified, failed, blocked, stale, or no-change. A verified candidate with pending approval stays private. Record the action actually approved and an immutable reference to that approval only when it exists; revalidate its scope at action time. The receipt describes evidence; it does not itself authorize delivery.
+
+## Self-check scenarios
+
+| Input | Expected |
+|---|---|
+| Same project and current artifact, user explicitly approves exact action | Eligible for that action only after existing checks |
+| Other project says “approve this storyline” | Hold |
+| Current project says “do not approve this storyline” | Hold |
+| Approved artifact edited after approval | Stale; hold |
+| Worker reports PASS without artifact or evidence | Blocked; verify artifact |
+| No changed inputs, prior gate already passed | No-change; avoid redundant work |
+| Repeated failure with no new approach | Escalate; leave previous version intact |
+
+These are review examples, not evidence that an automatic checker implements them. Introduce regression fixtures before claiming an automated gate enforces them.

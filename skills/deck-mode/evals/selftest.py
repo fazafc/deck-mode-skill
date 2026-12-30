@@ -114,6 +114,32 @@ CASES = [clean, collision, box_escape, number_no_source, planned_no_reason, valu
          reset_no_reason, edit_after_pass, fail_voids_receipt, no_render_no_receipt, copy_differs, open_promise_shown]
 
 
+def blast(d, *a):
+    r = subprocess.run([sys.executable, str(GATE.with_name("blast.py")), *a], capture_output=True, text=True, cwd=d)
+    return r.returncode, r.stdout + r.stderr
+
+
+def blast_hidden_places(d):
+    """The old value is gone from the slide but stands in the notes, the chart and its workbook."""
+    from pptx.chart.data import CategoryChartData
+    from pptx.enum.chart import XL_CHART_TYPE
+    deck(d / "a.pptx", headline="Adoption reached 41% of units"); prs = Presentation(d / "a.pptx"); s = prs.slides[0]
+    s.notes_slide.notes_text_frame.text = "Say that 37 % of units use it."
+    c = CategoryChartData(); c.categories = ["Pilot"]; c.add_series("Share", (0.37,))
+    s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(6), Inches(4), Inches(4), Inches(1.5), c); prs.save(d / "a.pptx")
+    r = blast(d, "37%", "a.pptx"); return r[0] == 1 and all(x in r[1] for x in ("slide 1, notes", "slide 1, chart:", "chart workbook")), r
+
+
+def blast_clean(d): deck(d / "a.pptx", headline="Adoption reached 41% of 1,370 units, 137% of plan"); r = blast(d, "37%", "a.pptx"); return r[0] == 0, r
+def blast_split_runs(d):
+    deck(d / "a.pptx"); prs = Presentation(d / "a.pptx"); p = prs.slides[0].shapes.title.text_frame.paragraphs[0]
+    p.runs[0].text = "Owner: Ri"; p.add_run().text = "na Sari"; prs.save(d / "a.pptx"); r = blast(d, "rina sari", "a.pptx"); return r[0] == 1 and "Rina Sari" in r[1], r
+def blast_unreadable(d): (d / "a.pptx").write_text("not a deck"); r = blast(d, "37%", "a.pptx"); return r[0] == 1 and "NOT CHECKED" in r[1], r
+
+
+CASES += [blast_hidden_places, blast_clean, blast_split_runs, blast_unreadable]
+
+
 def one(c):
     with tempfile.TemporaryDirectory() as t:
         try: ok, r = c(Path(t))

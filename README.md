@@ -78,6 +78,7 @@ The skill loads by itself for deck and document requests, or with `/deck-mode`. 
 | `scripts/fingerprint.py` | Measures the decks you really presented and flags a new deck that drifts from them (title length, words per slide, visuals, tables, layout repetition) |
 | `scripts/exemplars.py` | A private library of presented slides, tagged by job, with why they work, as a contact sheet to adapt from |
 | `scripts/token_audit.py` | Token audit per job from Claude Code's local session logs (like ccusage, de-duplicated per request): calls, average context, cost split, subagents, biggest tool results, images, with flags that name the fix |
+| `scripts/blast.py "<old value>" <files>` | After a fact changed: where the old value still stands, in notes, chart data, hidden slides and other files. Adapted from pstack's `blast-radius` |
 | `scripts/facts.py facts.json [--goal goal.json] [--footer]` | Checks research rows (source, date, source tier, quote length) and hands checked numbers to the gate |
 | `scripts/extract_pptx.py deck.pptx <outdir>` | Text, tables, notes and images to JSON and markdown, for restyle diffs and conversions |
 | `evals/check_output.py <case> <file>` | Grades one eval output: both linters plus the facts the brief must keep |

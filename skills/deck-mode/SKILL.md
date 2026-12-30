@@ -168,6 +168,7 @@ Large jobs (more than 12 slides, several source files, or several decks) → spl
 | `scripts/gate.py --verify goal.json` | VALID or STALE: is the last PASS still true for the files on disk |
 | `scripts/number_trace.py goal.json` | The number trace alone, with every value that still needs a `cited`, `derived` or `planned` entry |
 | `scripts/render_check.py deck.pptx deck.pdf` | Text over text, text out of its card, text off the page, measured on the rendered page |
+| `scripts/blast.py "<old value>" <files>` | After a fact changed: where the old value still stands, notes, chart data and hidden slides included |
 | `evals/selftest.py` | Plants known faults and asserts that the gate refuses them. Run it after any change to `scripts/` |
 | `scripts/visuals.py` (import in the generator) | Native editable charts (bar, line, donut, waterfall), big number, progress bar, icon row, process flow, timeline, cropped photo, credit line, status dot |
 | `scripts/fetch_assets.py icon-search / icon / image` | Icons from Iconify (Lucide, Tabler, Phosphor, Material; free licenses) as brand-colored PNG; photos and illustrations from Openverse filtered to commercial use, with a contact sheet and credits.json |

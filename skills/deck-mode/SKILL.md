@@ -157,6 +157,8 @@ Match the task, open `playbooks/<name>.md`, and copy its steps into the task lis
 
 Large jobs (more than 12 slides, several source files, or several decks) → split per `worker.md`: one subagent per independent section, each with its own generator file. You merge and run the gate on the whole.
 
+Recurring, staged, or multi-worker work → open [`playbooks/orchestration.md`](playbooks/orchestration.md) before scheduling: private state, scoped orders, exact-version approval, evidence receipts and bounded reflection. Existing gate and approval boundaries still apply.
+
 ## Scripts
 
 | Command | Does |

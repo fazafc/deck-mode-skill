@@ -29,12 +29,10 @@ from pathlib import Path
 W = dict(input=1.0, write5m=1.25, write1h=2.0, read=0.1, output=5.0)
 
 
-def project_dir():
-    slug = "-" + str(Path.cwd()).strip("/").replace("/", "-").replace(".", "-")
-    d = Path.home() / ".claude" / "projects" / slug
-    if d.exists(): return d
-    cands = sorted((Path.home() / ".claude" / "projects").glob("*"), key=lambda p: p.stat().st_mtime, reverse=True)
-    return cands[0] if cands else None
+def session_log():
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from userlog import latest_log
+    return latest_log()
 
 
 def read_log(path, since=None):
@@ -89,10 +87,8 @@ def main():
         a.since = a.since.rstrip("Z")
     if a.session: log = Path(a.session)
     else:
-        pd = project_dir()
-        logs = sorted(pd.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True) if pd else []
-        if not logs: sys.exit("no session log found; pass --session")
-        log = logs[0]
+        log = session_log()
+        if not log: sys.exit("no session log found; pass --session")
     calls, results = read_log(log, a.since)
     subs = {}
     sd = log.with_suffix("") / "subagents"

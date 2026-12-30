@@ -4,7 +4,7 @@ Lint proves the deck fits. It cannot prove the argument holds. The critic is a s
 
 ## When
 
-After the gate passes, before you report done, for any deck of 2 or more slides or any document going to a leader. Once per deliverable, plus once after a large revision. Skip it for one-slide edits and restyles (content is frozen there).
+Twice. **First on the storyline, before any slide is built:** titles, one line of content per slide, the visual, and minutes per slide for a spoken deck. Changing a line of text is cheap there. **Then once after the gate passes,** for any deck of 2 or more slides or any document going to a leader, plus once after a large revision. Keep one gate round free for its findings. Skip it for one-slide edits and restyles (content is frozen there).
 
 ## What the critic gets, and nothing else
 
@@ -33,6 +33,8 @@ Then list at most 3 fixes, each naming the slide and the change. No praise. No r
 5. Would this audience understand every term without the speaker?
 6. Is there any slide the argument does not need?
 7. For each claim or promise: who would have to sign it? Name every line that is too big for the speaker's role.
+8. Speaker notes: is there a sentence the speaker could not defend if someone asked "who says so?" or "since when?"
+9. Do the minutes add up to the slot, and is any slide repeating its neighbour?
 ```
 
 ## Using the answer

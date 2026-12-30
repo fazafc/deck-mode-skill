@@ -121,7 +121,7 @@ def trace(goal, base, deck):
 
 def write(rows, skipped, out):
     esc = lambda s: str(s).replace("|", "/")
-    order = {"NO SOURCE": 0, "value only": 1, "planned": 2, "derived": 3, "found": 4, "cited": 5}
+    order = {"NO SOURCE": 0, "value only": 1, "kept": 1.5, "planned": 2, "derived": 3, "found": 4, "cited": 5}
     md = ["# Number trace", "", f"{len(rows)} numbers traced, {skipped} single digits skipped. "
           "Read the first rows first: they are the least certain.", "",
           "| Slide | Number | On the slide | Status | Evidence |", "|---|---|---|---|---|"]

@@ -67,6 +67,8 @@ Match the task, open `playbooks/<name>.md`, and copy its steps into the task lis
 | Critique a deck or document without changing it | `review` |
 | Open layout or chart question, or no brand given | `bakeoff` |
 
+Recurring, staged, or multi-worker work → read [`playbooks/orchestration.md`](playbooks/orchestration.md) for scoped orders, controlled comparisons, evidence receipts and bounded reflection; existing goal and approval gates remain authoritative.
+
 Large jobs (more than 12 slides, several source files, or several decks) → split per `worker.md`: one subagent per independent section, each with its own generator file. You merge and run the gate on the whole.
 
 Recurring formats (status, MoM follow-up, decision memo, agenda): `references/formats/`. Principles behind the rules: `principles.md`, once per session before the first build. Writing a generator, or an odd render: `references/gotchas.md`.

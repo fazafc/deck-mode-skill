@@ -91,3 +91,18 @@ Desk cases: changed rubric → incomparable; stale source → hold; fewer words 
 
 
 Conceptual sources: [Karpathy – autoresearch](https://github.com/karpathy/autoresearch/blob/master/program.md), [Pocock – TDD](https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md), [diagnosing-bugs](https://github.com/mattpocock/skills/blob/main/skills/engineering/diagnosing-bugs/SKILL.md), and [skill catalog](https://github.com/mattpocock/skills). No upstream executable or runtime installation. Desk examples are hypothetical, not executed tests.
+
+## Engineering performance contract (harness v3)
+
+Apply this to engineering and tooling work, not to the creative or research objective itself. Do the hard, correct thing: reproduce the real failure, profile before optimizing, identify its root cause, make the smallest coherent fix, and verify the original regression. Do not hide slow code behind cache, longer timeouts, caps or retries. Keep security controls, resource limits, required deadlines, reliability safeguards and legitimate architecture-driven caching intact; each has a purpose independent of the benchmark.
+
+- **Hot path or scale:** establish a reproducible representative workload and baseline (latency/throughput, p50/p95, CPU/memory, or frame time as applicable). Record hardware/runtime, input size, warm/cold conditions and repeated runs. Estimate a useful upper/lower bound from measured or documented bandwidth, cycles, cores, I/O or frame budget (e.g. 60 fps affords 16.67 ms per frame, not all available to one subsystem). Identify the gap and its actual bottleneck; do not promise theoretical peak on shared hardware.
+- Freeze the workload, correctness checks, safety/privacy, quality threshold and time/cost budget. Iterate one hypothesis at a time in an isolated candidate. Measure against the same baseline, retaining only meaningful repeatable gains with all regression gates passing. Report noise and uncertainty; revert slower or unsafe candidates. Stop at diminishing returns, budget, or an externally blocked dependency; record the gap and next hypothesis rather than looping indefinitely.
+- **Cold path or small bugfix:** use a minimal failing regression and a simple fix. No speculative profiling, new abstraction or optimization if there is no demonstrated material bottleneck.
+- **Receipt:** problem, baseline and candidate revision, workload, bottleneck and bound (or not applicable), before/after metrics and units, repeatability, correctness checks, verdict KEEP/ROLLBACK/UNVERIFIED and next step. A missing measurement is never a performance win; an optimization cannot bypass the existing approval gate.
+
+For non-engineering work, transfer the discipline of root-cause analysis and comparable evidence, not hardware targets. Do not confuse throughput with quality.
+
+Desk checks (reasoning examples, not executed benchmarks): increasing a timeout without fixing latency → not a performance improvement; removing a rate/security limit to improve a benchmark → reject; faster median with failed correctness or unacceptable tail/memory regression → rollback; reproducible improvement on equal workload with mandatory gates passing → keep candidate; a one-off cold bug with a correct minimal fix → no additional optimization.
+
+For deck-mode, measure render/generator throughput and memory on identical source and output size; no missing slides, reduced legibility or skipped render checks.
